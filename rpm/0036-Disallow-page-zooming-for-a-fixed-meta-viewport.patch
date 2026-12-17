@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Andrew den Exter <andrew.den.exter@jolla.com>
 Date: Thu, 11 Nov 2021 06:51:59 +0000
-Subject: Disallow page zooming for a fixed meta viewport
+Subject: [PATCH 36/83] Disallow page zooming for a fixed meta viewport
 
 Respect fixed meta viewport scales and user-scalable=no when deciding whether
 APZ may zoom a document. Continue to allow zooming in responsive-design mode
@@ -14,7 +14,7 @@ JB#56767 OMP#JOLLA-609
  1 file changed, 18 insertions(+), 1 deletion(-)
 
 diff --git a/layout/base/nsLayoutUtils.cpp b/layout/base/nsLayoutUtils.cpp
-index aa6ef4435df0..1b2488cb548f 100644
+index aa79ee3fcb..ad32e8927f 100644
 --- a/layout/base/nsLayoutUtils.cpp
 +++ b/layout/base/nsLayoutUtils.cpp
 @@ -79,6 +79,7 @@

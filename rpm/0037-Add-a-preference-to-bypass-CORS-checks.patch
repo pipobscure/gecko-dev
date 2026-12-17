@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Raine Makelainen <raine.makelainen@jolla.com>
 Date: Wed, 22 Dec 2021 21:25:52 +0200
-Subject: Add a preference to bypass CORS checks
+Subject: [PATCH 37/83] Add a preference to bypass CORS checks
 
 Retain the disabled-by-default Sailfish escape hatch in ESR140's current CORS
 listener setup.
@@ -14,7 +14,7 @@ Signed-off-by: Raine Makelainen <raine.makelainen@jolla.com>
  1 file changed, 6 insertions(+), 1 deletion(-)
 
 diff --git a/dom/security/nsContentSecurityManager.cpp b/dom/security/nsContentSecurityManager.cpp
-index 6efcc5f5f514..e351ff8a01c5 100644
+index 63a3073771..61842507e4 100644
 --- a/dom/security/nsContentSecurityManager.cpp
 +++ b/dom/security/nsContentSecurityManager.cpp
 @@ -394,8 +394,13 @@ static nsresult DoCORSChecks(nsIChannel* aChannel, nsILoadInfo* aLoadInfo,

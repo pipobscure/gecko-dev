@@ -1,0 +1,60 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pip <pip@pip.fyi>
+Date: Thu, 17 Dec 2026 13:37:31 +0100
+Subject: [PATCH 83/83] [sailfishos][gfx] Validate Fontconfig font descriptors
+ on Qt
+
+ESR 153.5 added validation of font descriptors sent by content
+processes, for GTK and Android only. On Qt every descriptor was
+rejected, so WebRender later asserted on a font instance without a
+font template and the compositor crashed.
+---
+ config/milestone.txt                    | 12 ------------
+ gfx/2d/Factory.cpp                      |  2 +-
+ gfx/layers/wr/WebRenderBridgeParent.cpp |  2 +-
+ 3 files changed, 2 insertions(+), 14 deletions(-)
+
+diff --git a/config/milestone.txt b/config/milestone.txt
+index b50422a532..fe90e47a4d 100644
+--- a/config/milestone.txt
++++ b/config/milestone.txt
+@@ -1,13 +1 @@
+-# Holds the current milestone.
+-# Should be in the format of
+-#
+-#    x.x.x
+-#    x.x.x.x
+-#    x.x.x+
+-#
+-# Referenced by build/moz.configure/init.configure.
+-# Hopefully I'll be able to automate replacement of *all*
+-# hardcoded milestones in the tree from these two files.
+-#--------------------------------------------------------
+-
+ 153.9.0
+diff --git a/gfx/2d/Factory.cpp b/gfx/2d/Factory.cpp
+index f7bf42f3be..e826cd19c4 100644
+--- a/gfx/2d/Factory.cpp
++++ b/gfx/2d/Factory.cpp
+@@ -437,7 +437,7 @@ bool Factory::ValidateUnscaledFontDescriptor(FontType aType,
+ #elif defined(XP_DARWIN)
+     case FontType::MAC:
+       return true;
+-#elif defined(MOZ_WIDGET_GTK)
++#elif defined(MOZ_WIDGET_GTK) || defined(MOZ_WIDGET_QT)
+     case FontType::FONTCONFIG:
+       return UnscaledFontFontconfig::ValidateFontDescriptor(
+           aName, aNameLength, aResultName, aIndex);
+diff --git a/gfx/layers/wr/WebRenderBridgeParent.cpp b/gfx/layers/wr/WebRenderBridgeParent.cpp
+index a71c3a3edd..b626450e1b 100644
+--- a/gfx/layers/wr/WebRenderBridgeParent.cpp
++++ b/gfx/layers/wr/WebRenderBridgeParent.cpp
+@@ -657,7 +657,7 @@ static bool ValidateFontDescriptor(wr::Vec<uint8_t>& aBytes,
+       gfx::FontType::DWRITE
+ #elif defined(XP_DARWIN)
+       gfx::FontType::MAC
+-#elif defined(MOZ_WIDGET_GTK)
++#elif defined(MOZ_WIDGET_GTK) || defined(MOZ_WIDGET_QT)
+       gfx::FontType::FONTCONFIG
+ #elif defined(MOZ_WIDGET_ANDROID)
+       gfx::FontType::FREETYPE

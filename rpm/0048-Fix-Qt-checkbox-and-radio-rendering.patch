@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Andrew Branson <andrew.branson@jolla.com>
 Date: Wed, 5 Aug 2026 17:54:01 +0200
-Subject: Fix Qt checkbox and radio rendering
+Subject: [PATCH 48/83] Fix Qt checkbox and radio rendering
 
 Draw Qt form controls with simple primitives and explicit light colors that
 work with Sailfish Browser's WebRender path.
@@ -10,7 +10,7 @@ work with Sailfish Browser's WebRender path.
  1 file changed, 143 insertions(+)
 
 diff --git a/widget/Theme.cpp b/widget/Theme.cpp
-index 2a6ccc1b3e63..6eac61ee82cb 100644
+index 2a6ccc1b3e..6eac61ee82 100644
 --- a/widget/Theme.cpp
 +++ b/widget/Theme.cpp
 @@ -3,6 +3,7 @@

@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: David Llewellyn-Jones <david.llewellyn-jones@jolla.com>
 Date: Thu, 21 Oct 2021 12:35:53 +0000
-Subject: Route EmbedLite login prompts to their window. JB#55760
+Subject: [PATCH 28/83] Route EmbedLite login prompts to their window. JB#55760
 
 Keep the upstream browser-element prompt interface so EmbedLite Components
 can route remote form prompts through their browsing contexts. Retain the
@@ -15,7 +15,7 @@ only, leaving their contracts to the EmbedLite component on Sailfish.
  2 files changed, 26 insertions(+), 15 deletions(-)
 
 diff --git a/netwerk/protocol/http/ParentChannelListener.cpp b/netwerk/protocol/http/ParentChannelListener.cpp
-index 356e504f7831..b846fc063872 100644
+index 356e504f78..b846fc0638 100644
 --- a/netwerk/protocol/http/ParentChannelListener.cpp
 +++ b/netwerk/protocol/http/ParentChannelListener.cpp
 @@ -255,7 +255,7 @@ ParentChannelListener::GetAuthPrompt(uint32_t aPromptReason, const nsIID& iid,
@@ -28,7 +28,7 @@ index 356e504f7831..b846fc063872 100644
    // Get an auth prompter for our window so that the parenting
    // of the dialogs works as it should when using tabs.
 diff --git a/toolkit/components/passwordmgr/components.conf b/toolkit/components/passwordmgr/components.conf
-index 8768ff6629ef..336db420e353 100644
+index 8768ff6629..336db420e3 100644
 --- a/toolkit/components/passwordmgr/components.conf
 +++ b/toolkit/components/passwordmgr/components.conf
 @@ -11,24 +11,12 @@ Classes = [

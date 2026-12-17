@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Raine Makelainen <raine.makelainen@jolla.com>
 Date: Fri, 28 Feb 2020 11:38:58 +0200
-Subject: Bring back Qt layer. JB#50505
+Subject: [PATCH 02/83] Bring back Qt layer. JB#50505
 
 Revert "Bug 1282866 - remove widget/qt and other supporting QT code, r=dougt.  This patch does not remove
 all of the checks for MOZ_WIDGET_QT (which are dead code), but that will be a followup mentored bug."
@@ -408,7 +408,7 @@ selected, and make Qt 5.6 moc ignore compiler-only option clashes.
  create mode 120000 widget/qt
 
 diff --git a/browser/base/content/browser-menubar.inc.xhtml b/browser/base/content/browser-menubar.inc.xhtml
-index d6df5932dc5a..a1f3a8ae9a17 100644
+index d6df5932dc..a1f3a8ae9a 100644
 --- a/browser/base/content/browser-menubar.inc.xhtml
 +++ b/browser/base/content/browser-menubar.inc.xhtml
 @@ -50,7 +50,7 @@
@@ -421,7 +421,7 @@ index d6df5932dc5a..a1f3a8ae9a17 100644
                            command="cmd_pageSetup" data-l10n-id="menu-file-print-setup" hidden="true"/>
  #endif
 diff --git a/browser/themes/moz.build b/browser/themes/moz.build
-index e7935604f714..d92cac1728a2 100644
+index e7935604f7..d92cac1728 100644
 --- a/browser/themes/moz.build
 +++ b/browser/themes/moz.build
 @@ -26,7 +26,7 @@ toolkit = CONFIG["MOZ_WIDGET_TOOLKIT"]
@@ -435,7 +435,7 @@ index e7935604f714..d92cac1728a2 100644
      DIRS += ["windows"]
 diff --git a/build/qt/moc.py b/build/qt/moc.py
 new file mode 100644
-index 000000000000..954990ba6384
+index 0000000000..954990ba63
 --- /dev/null
 +++ b/build/qt/moc.py
 @@ -0,0 +1,15 @@
@@ -455,7 +455,7 @@ index 000000000000..954990ba6384
 +    )
 +    output.write(result.stdout)
 diff --git a/dom/geolocation/Geolocation.cpp b/dom/geolocation/Geolocation.cpp
-index 87b78f8d13a1..bb4c764ea6e8 100644
+index 87b78f8d13..bb4c764ea6 100644
 --- a/dom/geolocation/Geolocation.cpp
 +++ b/dom/geolocation/Geolocation.cpp
 @@ -39,6 +39,10 @@
@@ -481,7 +481,7 @@ index 87b78f8d13a1..bb4c764ea6e8 100644
    mProvider = new AndroidLocationProvider();
  #endif
 diff --git a/dom/geolocation/moz.build b/dom/geolocation/moz.build
-index 63dddd4de9e2..0164ddf171c6 100644
+index 63dddd4de9..0164ddf171 100644
 --- a/dom/geolocation/moz.build
 +++ b/dom/geolocation/moz.build
 @@ -69,6 +69,12 @@ LOCAL_INCLUDES += [
@@ -498,7 +498,7 @@ index 63dddd4de9e2..0164ddf171c6 100644
      LOCAL_INCLUDES += [
          "/dom/system/android",
 diff --git a/dom/ipc/ContentChild.cpp b/dom/ipc/ContentChild.cpp
-index d77bf2ae523c..fb9dbd273918 100644
+index 1c5b588af7..ff440566e3 100644
 --- a/dom/ipc/ContentChild.cpp
 +++ b/dom/ipc/ContentChild.cpp
 @@ -6,6 +6,10 @@
@@ -512,7 +512,7 @@ index d77bf2ae523c..fb9dbd273918 100644
  #include "BrowserChild.h"
  #include "ContentChild.h"
  #include "GMPServiceChild.h"
-@@ -731,6 +735,11 @@ void ContentChild::Init(mozilla::ipc::UntypedEndpoint&& aEndpoint,
+@@ -745,6 +749,11 @@ void ContentChild::Init(mozilla::ipc::UntypedEndpoint&& aEndpoint,
    }
  #endif
  
@@ -525,10 +525,10 @@ index d77bf2ae523c..fb9dbd273918 100644
    if (!gfxPlatform::IsHeadless()) {
      // Do this after initializing GDK, or GDK will install its own handler.
 diff --git a/dom/ipc/moz.build b/dom/ipc/moz.build
-index 40382ea4999d..8cb9269ab0fb 100644
+index 080db59f65..b53e906686 100644
 --- a/dom/ipc/moz.build
 +++ b/dom/ipc/moz.build
-@@ -263,7 +263,7 @@ DEFINES["BIN_SUFFIX"] = '"%s"' % CONFIG["BIN_SUFFIX"]
+@@ -265,7 +265,7 @@ DEFINES["BIN_SUFFIX"] = '"%s"' % CONFIG["BIN_SUFFIX"]
  
  DEFINES["MOZ_APP_NAME"] = '"%s"' % CONFIG["MOZ_APP_NAME"]
  
@@ -538,7 +538,7 @@ index 40382ea4999d..8cb9269ab0fb 100644
  
  BROWSER_CHROME_MANIFESTS += [
 diff --git a/dom/system/moz.build b/dom/system/moz.build
-index d3c9bd6b76a3..c95959c4e3a2 100644
+index d3c9bd6b76..c95959c4e3 100644
 --- a/dom/system/moz.build
 +++ b/dom/system/moz.build
 @@ -33,7 +33,9 @@ with Files("tests/*1197901*"):
@@ -554,18 +554,18 @@ index d3c9bd6b76a3..c95959c4e3a2 100644
      DIRS += ["mac"]
 diff --git a/dom/system/qt b/dom/system/qt
 new file mode 120000
-index 000000000000..4432494acd25
+index 0000000000..4432494acd
 --- /dev/null
 +++ b/dom/system/qt
 @@ -0,0 +1 @@
 +../../../gecko-qt/dom/system/qt
 \ No newline at end of file
 diff --git a/gfx/2d/2D.h b/gfx/2d/2D.h
-index ca467753cbd1..2669738d670d 100644
+index 2298368ae6..cbe1a6d576 100644
 --- a/gfx/2d/2D.h
 +++ b/gfx/2d/2D.h
 @@ -34,7 +34,7 @@
- 
+ #include "mozilla/gfx/FontData.h"
  #include "nsRegionFwd.h"
  
 -#if defined(MOZ_WIDGET_ANDROID) || defined(MOZ_WIDGET_GTK)
@@ -573,7 +573,7 @@ index ca467753cbd1..2669738d670d 100644
  #  ifndef MOZ_ENABLE_FREETYPE
  #    define MOZ_ENABLE_FREETYPE
  #  endif
-@@ -2231,7 +2231,7 @@ class GFX2D_API Factory {
+@@ -2250,7 +2250,7 @@ class GFX2D_API Factory {
        bool aHasColorGlyphs = false);
  #endif
  
@@ -583,7 +583,7 @@ index ca467753cbd1..2669738d670d 100644
        const RefPtr<UnscaledFont>& aUnscaledFont, Float aSize,
        RefPtr<SharedFTFace> aFace, FcPattern* aPattern);
 diff --git a/gfx/2d/Factory.cpp b/gfx/2d/Factory.cpp
-index 191050dc0877..e77313e03474 100644
+index 5679bb2bcf..f7bf42f3be 100644
 --- a/gfx/2d/Factory.cpp
 +++ b/gfx/2d/Factory.cpp
 @@ -21,7 +21,7 @@
@@ -604,7 +604,7 @@ index 191050dc0877..e77313e03474 100644
      case FontType::FONTCONFIG:
        return NativeFontResourceFontconfig::Create(
            aData, aSize, static_cast<FT_Library>(aFontContext));
-@@ -437,7 +437,7 @@ already_AddRefed<UnscaledFont> Factory::CreateUnscaledFontFromFontDescriptor(
+@@ -464,7 +464,7 @@ already_AddRefed<UnscaledFont> Factory::CreateUnscaledFontFromFontDescriptor(
      case FontType::MAC:
        return UnscaledFontMac::CreateFromFontDescriptor(aData, aDataLength,
                                                         aIndex);
@@ -613,7 +613,7 @@ index 191050dc0877..e77313e03474 100644
      case FontType::FONTCONFIG:
        return UnscaledFontFontconfig::CreateFromFontDescriptor(
            aData, aDataLength, aIndex);
-@@ -462,7 +462,7 @@ already_AddRefed<ScaledFont> Factory::CreateScaledFontForMacFont(
+@@ -489,7 +489,7 @@ already_AddRefed<ScaledFont> Factory::CreateScaledFontForMacFont(
  }
  #endif
  
@@ -623,23 +623,23 @@ index 191050dc0877..e77313e03474 100644
      const RefPtr<UnscaledFont>& aUnscaledFont, Float aSize,
      RefPtr<SharedFTFace> aFace, FcPattern* aPattern) {
 diff --git a/gfx/2d/NativeFontResourceFreeType.cpp b/gfx/2d/NativeFontResourceFreeType.cpp
-index 2294ec86e1a5..7e7d3199ab4b 100644
+index d650e1330d..e747ff1104 100644
 --- a/gfx/2d/NativeFontResourceFreeType.cpp
 +++ b/gfx/2d/NativeFontResourceFreeType.cpp
-@@ -65,7 +65,7 @@ already_AddRefed<SharedFTFace> NativeFontResourceFreeType::CloneFace(
+@@ -62,7 +62,7 @@ already_AddRefed<SharedFTFace> NativeFontResourceFreeType::CloneFace() {
    return face.forget();
  }
  
 -#ifdef MOZ_WIDGET_GTK
 +#if defined(MOZ_WIDGET_GTK) || defined(MOZ_WIDGET_QT)
  NativeFontResourceFontconfig::NativeFontResourceFontconfig(
-     UniquePtr<uint8_t[]>&& aFontData, uint32_t aDataLength,
-     FT_Library aFTLibrary)
+     const uint8_t*&& aFontData, uint32_t aDataLength, FT_Library aFTLibrary)
+     : NativeFontResourceFreeType(std::move(aFontData), aDataLength,
 diff --git a/gfx/2d/NativeFontResourceFreeType.h b/gfx/2d/NativeFontResourceFreeType.h
-index 4f74ea059153..88979860261b 100644
+index 8f0d83a302..6ac6f8b6f0 100644
 --- a/gfx/2d/NativeFontResourceFreeType.h
 +++ b/gfx/2d/NativeFontResourceFreeType.h
-@@ -48,7 +48,7 @@ class NativeFontResourceFreeType
+@@ -45,7 +45,7 @@ class NativeFontResourceFreeType
    FT_Library mFTLibrary;
  };
  
@@ -649,10 +649,10 @@ index 4f74ea059153..88979860261b 100644
   public:
    MOZ_DECLARE_REFCOUNTED_VIRTUAL_TYPENAME(NativeFontResourceFontconfig,
 diff --git a/gfx/2d/UnscaledFontFreeType.h b/gfx/2d/UnscaledFontFreeType.h
-index 9aca499f3d89..1052315c304d 100644
+index 027b29df5f..3e6af3d0f3 100644
 --- a/gfx/2d/UnscaledFontFreeType.h
 +++ b/gfx/2d/UnscaledFontFreeType.h
-@@ -69,7 +69,7 @@ class UnscaledFontFreeType : public UnscaledFont {
+@@ -82,7 +82,7 @@ class UnscaledFontFreeType : public UnscaledFont {
                                      uint32_t aNumVariations, FT_Face aFace);
  };
  
@@ -662,7 +662,7 @@ index 9aca499f3d89..1052315c304d 100644
   public:
    MOZ_DECLARE_REFCOUNTED_VIRTUAL_TYPENAME(UnscaledFontFontconfig, override)
 diff --git a/gfx/2d/moz.build b/gfx/2d/moz.build
-index d89cbdf3d268..adf109852c04 100644
+index d89cbdf3d2..adf109852c 100644
 --- a/gfx/2d/moz.build
 +++ b/gfx/2d/moz.build
 @@ -89,7 +89,7 @@ elif CONFIG["MOZ_WIDGET_TOOLKIT"] == "windows":
@@ -699,7 +699,7 @@ index d89cbdf3d268..adf109852c04 100644
  
  LOCAL_INCLUDES += CONFIG["SKIA_INCLUDES"]
 diff --git a/gfx/gl/moz.build b/gfx/gl/moz.build
-index 4143236b6fc8..8f56a01c0b1f 100644
+index 4143236b6f..8f56a01c0b 100644
 --- a/gfx/gl/moz.build
 +++ b/gfx/gl/moz.build
 @@ -13,6 +13,8 @@ elif CONFIG["MOZ_WIDGET_TOOLKIT"] == "uikit":
@@ -712,7 +712,7 @@ index 4143236b6fc8..8f56a01c0b1f 100644
      gl_provider = "EGL"
  
 diff --git a/gfx/skia/generate_mozbuild.py b/gfx/skia/generate_mozbuild.py
-index 28471090f20a..2239cd6c927e 100755
+index 28471090f2..2239cd6c92 100755
 --- a/gfx/skia/generate_mozbuild.py
 +++ b/gfx/skia/generate_mozbuild.py
 @@ -98,13 +98,16 @@ LOCAL_INCLUDES += [
@@ -744,7 +744,7 @@ index 28471090f20a..2239cd6c927e 100755
  
    f.write("if CONFIG['MOZ_WIDGET_TOOLKIT'] == 'windows':\n")
 diff --git a/gfx/skia/moz.build b/gfx/skia/moz.build
-index 27ac56120ecf..309dd4570ac9 100644
+index 27ac56120e..309dd4570a 100644
 --- a/gfx/skia/moz.build
 +++ b/gfx/skia/moz.build
 @@ -563,7 +563,7 @@ if CONFIG['MOZ_WIDGET_TOOLKIT'] in ('cocoa', 'uikit'):
@@ -776,10 +776,10 @@ index 27ac56120ecf..309dd4570ac9 100644
  
  if CONFIG['TARGET_CPU'] in ('mips32', 'mips64'):
 diff --git a/gfx/thebes/SharedFontList.cpp b/gfx/thebes/SharedFontList.cpp
-index 1770cd8315d7..89744a4e03fb 100644
+index ec812f94a9..32f3ac11a4 100644
 --- a/gfx/thebes/SharedFontList.cpp
 +++ b/gfx/thebes/SharedFontList.cpp
-@@ -312,7 +312,7 @@ bool Family::FindAllFacesForStyleInternal(FontList* aList,
+@@ -317,7 +317,7 @@ bool Family::FindAllFacesForStyleInternal(FontList* aList,
      auto* face = facePtrs[0].ToPtr<Face>(aList);
      if (face && face->HasValidDescriptor()) {
        aFaceList.AppendElement(face);
@@ -788,7 +788,7 @@ index 1770cd8315d7..89744a4e03fb 100644
        if (face->mSize) {
          return true;
        }
-@@ -343,7 +343,7 @@ bool Family::FindAllFacesForStyleInternal(FontList* aList,
+@@ -348,7 +348,7 @@ bool Family::FindAllFacesForStyleInternal(FontList* aList,
      auto* face = facePtrs[faceIndex].ToPtr<Face>(aList);
      if (face && face->HasValidDescriptor()) {
        aFaceList.AppendElement(face);
@@ -797,7 +797,7 @@ index 1770cd8315d7..89744a4e03fb 100644
        if (face->mSize) {
          return true;
        }
-@@ -368,7 +368,7 @@ bool Family::FindAllFacesForStyleInternal(FontList* aList,
+@@ -373,7 +373,7 @@ bool Family::FindAllFacesForStyleInternal(FontList* aList,
        face = facePtrs[order[trial]].ToPtr<Face>(aList);
        if (face && face->HasValidDescriptor()) {
          aFaceList.AppendElement(face);
@@ -806,7 +806,7 @@ index 1770cd8315d7..89744a4e03fb 100644
          if (face->mSize) {
            return true;
          }
-@@ -413,7 +413,7 @@ bool Family::FindAllFacesForStyleInternal(FontList* aList,
+@@ -418,7 +418,7 @@ bool Family::FindAllFacesForStyleInternal(FontList* aList,
        } else if (distance == minDistance) {
          if (matched) {
            aFaceList.AppendElement(matched);
@@ -815,7 +815,7 @@ index 1770cd8315d7..89744a4e03fb 100644
            if (matched->mSize) {
              anyNonScalable = true;
            }
-@@ -427,7 +427,7 @@ bool Family::FindAllFacesForStyleInternal(FontList* aList,
+@@ -432,7 +432,7 @@ bool Family::FindAllFacesForStyleInternal(FontList* aList,
    MOZ_ASSERT(matched, "didn't match a font within a family");
    if (matched) {
      aFaceList.AppendElement(matched);
@@ -824,7 +824,7 @@ index 1770cd8315d7..89744a4e03fb 100644
      if (matched->mSize) {
        anyNonScalable = true;
      }
-@@ -440,14 +440,14 @@ bool Family::FindAllFacesForStyleInternal(FontList* aList,
+@@ -445,14 +445,14 @@ bool Family::FindAllFacesForStyleInternal(FontList* aList,
  void Family::FindAllFacesForStyle(FontList* aList, const gfxFontStyle& aStyle,
                                    nsTArray<Face*>& aFaceList,
                                    bool aIgnoreSizeTolerance) const {
@@ -842,10 +842,10 @@ index 1770cd8315d7..89744a4e03fb 100644
    // the requested style. If specifically-sized bitmap faces are supported,
    // we need to additionally filter the list to choose the appropriate size.
 diff --git a/gfx/thebes/SharedFontList.h b/gfx/thebes/SharedFontList.h
-index 47384c4941bc..aef1c70f4344 100644
+index 393bf215b4..d4ac3d2604 100644
 --- a/gfx/thebes/SharedFontList.h
 +++ b/gfx/thebes/SharedFontList.h
-@@ -170,7 +170,7 @@ struct Face {
+@@ -166,7 +166,7 @@ struct Face {
      nsCString mDescriptor;  // descriptor that can be used to instantiate a
                              // platform font reference
      uint16_t mIndex;        // an index used with descriptor (on some platforms)
@@ -854,7 +854,7 @@ index 47384c4941bc..aef1c70f4344 100644
      uint16_t mSize;  // pixel size if bitmap; zero indicates scalable
  #endif
      bool mFixedPitch;                  // is the face fixed-pitch (monospaced)?
-@@ -185,7 +185,7 @@ struct Face {
+@@ -181,7 +181,7 @@ struct Face {
    Face(FontList* aList, const InitData& aData)
        : mDescriptor(aList, aData.mDescriptor),
          mIndex(aData.mIndex),
@@ -863,7 +863,7 @@ index 47384c4941bc..aef1c70f4344 100644
          mSize(aData.mSize),
  #endif
          mFixedPitch(aData.mFixedPitch),
-@@ -204,7 +204,7 @@ struct Face {
+@@ -200,7 +200,7 @@ struct Face {
  
    String mDescriptor;
    uint16_t mIndex;
@@ -873,7 +873,7 @@ index 47384c4941bc..aef1c70f4344 100644
  #endif
    bool mFixedPitch;
 diff --git a/gfx/thebes/gfxASurface.cpp b/gfx/thebes/gfxASurface.cpp
-index 231414db3c08..478146cfc198 100644
+index 231414db3c..478146cfc1 100644
 --- a/gfx/thebes/gfxASurface.cpp
 +++ b/gfx/thebes/gfxASurface.cpp
 @@ -134,6 +134,8 @@ already_AddRefed<gfxASurface> gfxASurface::Wrap(cairo_surface_t* csurf,
@@ -886,7 +886,7 @@ index 231414db3c08..478146cfc198 100644
      result = new gfxImageSurface(csurf);
    }
 diff --git a/gfx/thebes/gfxFT2Fonts.cpp b/gfx/thebes/gfxFT2Fonts.cpp
-index 42055cfa0cf9..d918c8e47b3f 100644
+index 42055cfa0c..d918c8e47b 100644
 --- a/gfx/thebes/gfxFT2Fonts.cpp
 +++ b/gfx/thebes/gfxFT2Fonts.cpp
 @@ -5,6 +5,10 @@
@@ -901,10 +901,10 @@ index 42055cfa0cf9..d918c8e47b3f 100644
  #  include "gfxWindowsPlatform.h"
  #  define gfxToolkitPlatform gfxWindowsPlatform
 diff --git a/gfx/thebes/gfxFcPlatformFontList.cpp b/gfx/thebes/gfxFcPlatformFontList.cpp
-index cd5a7867e411..c2245eb9bc2c 100644
+index 02c3dc326f..409a32ca7c 100644
 --- a/gfx/thebes/gfxFcPlatformFontList.cpp
 +++ b/gfx/thebes/gfxFcPlatformFontList.cpp
-@@ -44,6 +44,8 @@
+@@ -45,6 +45,8 @@
  #  include <gtk/gtk.h>
  #  include "gfxPlatformGtk.h"
  #  include "mozilla/WidgetUtilsGtk.h"
@@ -913,7 +913,7 @@ index cd5a7867e411..c2245eb9bc2c 100644
  #endif
  
  #ifdef MOZ_X11
-@@ -1682,7 +1684,9 @@ nsresult gfxFcPlatformFontList::InitFontListForPlatform() {
+@@ -1676,7 +1678,9 @@ nsresult gfxFcPlatformFontList::InitFontListForPlatform() {
    mLocalNames.Clear();
    mFcSubstituteCache.Clear();
  
@@ -923,7 +923,7 @@ index cd5a7867e411..c2245eb9bc2c 100644
  
    mAlwaysUseFontconfigGenerics = PrefFontListsUseOnlyGenerics();
    mOtherFamilyNamesInitialized = true;
-@@ -1751,7 +1755,9 @@ nsresult gfxFcPlatformFontList::InitFontListForPlatform() {
+@@ -1745,7 +1749,9 @@ nsresult gfxFcPlatformFontList::InitFontListForPlatform() {
      return NS_OK;
    }
  
@@ -934,7 +934,7 @@ index cd5a7867e411..c2245eb9bc2c 100644
    UniquePtr<SandboxPolicy> policy;
  
 diff --git a/gfx/thebes/gfxFont.h b/gfx/thebes/gfxFont.h
-index e932d8ccbe5a..cda7186bd9ff 100644
+index a6570bbfb5..9d7f639bdb 100644
 --- a/gfx/thebes/gfxFont.h
 +++ b/gfx/thebes/gfxFont.h
 @@ -83,7 +83,7 @@ typedef struct _cairo_scaled_font cairo_scaled_font_t;
@@ -947,7 +947,7 @@ index e932d8ccbe5a..cda7186bd9ff 100644
  #else
  #  define OBLIQUE_SKEW_FACTOR 0.25f
 diff --git a/gfx/thebes/gfxPlatform.cpp b/gfx/thebes/gfxPlatform.cpp
-index 2bfb6601831a..84ff3b3ce0b4 100644
+index 73d74e7cd8..048d620853 100644
 --- a/gfx/thebes/gfxPlatform.cpp
 +++ b/gfx/thebes/gfxPlatform.cpp
 @@ -82,6 +82,8 @@
@@ -977,7 +977,7 @@ index 2bfb6601831a..84ff3b3ce0b4 100644
  #elif defined(ANDROID)
    gPlatform = new gfxAndroidPlatform;
  #else
-@@ -1946,7 +1952,7 @@ BackendPrefsData gfxPlatform::GetBackendPrefs() const {
+@@ -1945,7 +1951,7 @@ BackendPrefsData gfxPlatform::GetBackendPrefs() const {
    data.mCanvasBitmask = BackendTypeBit(BackendType::SKIA);
    data.mContentBitmask = BackendTypeBit(BackendType::SKIA);
  
@@ -986,7 +986,7 @@ index 2bfb6601831a..84ff3b3ce0b4 100644
    data.mCanvasBitmask |= BackendTypeBit(BackendType::CAIRO);
    data.mContentBitmask |= BackendTypeBit(BackendType::CAIRO);
  #endif
-@@ -1977,7 +1983,7 @@ void gfxPlatform::InitBackendPrefs(BackendPrefsData&& aPrefsData) {
+@@ -1976,7 +1982,7 @@ void gfxPlatform::InitBackendPrefs(BackendPrefsData&& aPrefsData) {
    }
  
    uint32_t swBackendBits = BackendTypeBit(BackendType::SKIA);
@@ -997,7 +997,7 @@ index 2bfb6601831a..84ff3b3ce0b4 100644
    mSoftwareBackend = GetContentBackendPref(swBackendBits);
 diff --git a/gfx/thebes/gfxQtPlatform.cpp b/gfx/thebes/gfxQtPlatform.cpp
 new file mode 120000
-index 000000000000..9dd95e55185c
+index 0000000000..9dd95e5518
 --- /dev/null
 +++ b/gfx/thebes/gfxQtPlatform.cpp
 @@ -0,0 +1 @@
@@ -1005,17 +1005,17 @@ index 000000000000..9dd95e55185c
 \ No newline at end of file
 diff --git a/gfx/thebes/gfxQtPlatform.h b/gfx/thebes/gfxQtPlatform.h
 new file mode 120000
-index 000000000000..6214710b4682
+index 0000000000..6214710b46
 --- /dev/null
 +++ b/gfx/thebes/gfxQtPlatform.h
 @@ -0,0 +1 @@
 +../../../gecko-qt/gfx/thebes/gfxQtPlatform.h
 \ No newline at end of file
 diff --git a/gfx/thebes/moz.build b/gfx/thebes/moz.build
-index 6919fcff1cd3..ef4364eee5d7 100644
+index a9f68b0563..13ff25a3b3 100644
 --- a/gfx/thebes/moz.build
 +++ b/gfx/thebes/moz.build
-@@ -150,6 +150,30 @@ elif CONFIG["MOZ_WIDGET_TOOLKIT"] == "gtk":
+@@ -151,6 +151,30 @@ elif CONFIG["MOZ_WIDGET_TOOLKIT"] == "gtk":
              "XlibDisplay.cpp",
          ]
  
@@ -1046,7 +1046,7 @@ index 6919fcff1cd3..ef4364eee5d7 100644
  elif CONFIG["MOZ_WIDGET_TOOLKIT"] == "windows":
      EXPORTS += [
          "gfxDWriteCommon.h",
-@@ -279,7 +303,7 @@ LOCAL_INCLUDES += [
+@@ -280,7 +304,7 @@ LOCAL_INCLUDES += [
      "/widget/gtk",
  ]
  
@@ -1055,7 +1055,7 @@ index 6919fcff1cd3..ef4364eee5d7 100644
      DEFINES["MOZ_ENABLE_FREETYPE"] = True
  
  if CONFIG["MOZ_WIDGET_TOOLKIT"] in ("android"):
-@@ -288,6 +312,12 @@ if CONFIG["MOZ_WIDGET_TOOLKIT"] in ("android"):
+@@ -289,6 +313,12 @@ if CONFIG["MOZ_WIDGET_TOOLKIT"] in ("android"):
  if CONFIG["MOZ_WIDGET_TOOLKIT"] == "gtk":
      CXXFLAGS += CONFIG["MOZ_GTK3_CFLAGS"]
      CFLAGS += CONFIG["MOZ_GTK3_CFLAGS"]
@@ -1069,7 +1069,7 @@ index 6919fcff1cd3..ef4364eee5d7 100644
  
  if CONFIG["MOZ_WAYLAND"]:
 diff --git a/gfx/webrender_bindings/moz.build b/gfx/webrender_bindings/moz.build
-index 94600530b6aa..ddd1403f9c26 100644
+index 94600530b6..ddd1403f9c 100644
 --- a/gfx/webrender_bindings/moz.build
 +++ b/gfx/webrender_bindings/moz.build
 @@ -105,7 +105,9 @@ if CONFIG["MOZ_WAYLAND"]:
@@ -1084,7 +1084,7 @@ index 94600530b6aa..ddd1403f9c26 100644
  
  if CONFIG["COMPILE_ENVIRONMENT"]:
 diff --git a/image/decoders/icon/moz.build b/image/decoders/icon/moz.build
-index ef19884c7226..e1911326cd87 100644
+index ef19884c72..e1911326cd 100644
 --- a/image/decoders/icon/moz.build
 +++ b/image/decoders/icon/moz.build
 @@ -24,6 +24,9 @@ platform = None
@@ -1099,14 +1099,14 @@ index ef19884c7226..e1911326cd87 100644
  
 diff --git a/image/decoders/icon/qt b/image/decoders/icon/qt
 new file mode 120000
-index 000000000000..ed812e86c28c
+index 0000000000..ed812e86c2
 --- /dev/null
 +++ b/image/decoders/icon/qt
 @@ -0,0 +1 @@
 +../../../../gecko-qt/image/decoders/icon/qt
 \ No newline at end of file
 diff --git a/image/decoders/moz.build b/image/decoders/moz.build
-index 70d6dbf02453..de6d15584cd8 100644
+index 70d6dbf024..de6d15584c 100644
 --- a/image/decoders/moz.build
 +++ b/image/decoders/moz.build
 @@ -8,6 +8,8 @@ toolkit = CONFIG["MOZ_WIDGET_TOOLKIT"]
@@ -1119,7 +1119,7 @@ index 70d6dbf02453..de6d15584cd8 100644
  if CONFIG["OS_ARCH"] == "WINNT":
      DIRS += ["icon/win", "icon"]
 diff --git a/intl/locale/moz.build b/intl/locale/moz.build
-index 8571320ec6ac..7a4fd42f0e51 100644
+index 8571320ec6..7a4fd42f0e 100644
 --- a/intl/locale/moz.build
 +++ b/intl/locale/moz.build
 @@ -16,6 +16,8 @@ elif toolkit in ("cocoa", "uikit"):
@@ -1132,7 +1132,7 @@ index 8571320ec6ac..7a4fd42f0e51 100644
      DIRS += ["android"]
  
 diff --git a/ipc/chromium/moz.build b/ipc/chromium/moz.build
-index eee352ed8bee..0531d8ec9673 100644
+index eee352ed8b..0531d8ec96 100644
 --- a/ipc/chromium/moz.build
 +++ b/ipc/chromium/moz.build
 @@ -125,6 +125,12 @@ if CONFIG["TARGET_KERNEL"] == "Linux":
@@ -1149,7 +1149,7 @@ index eee352ed8bee..0531d8ec9673 100644
      SOURCES += [
          "src/base/process_util_linux.cc",
 diff --git a/ipc/chromium/src/base/message_loop.cc b/ipc/chromium/src/base/message_loop.cc
-index a22d37212bbf..dc3c9fcd7489 100644
+index a22d37212b..dc3c9fcd74 100644
 --- a/ipc/chromium/src/base/message_loop.cc
 +++ b/ipc/chromium/src/base/message_loop.cc
 @@ -30,6 +30,8 @@
@@ -1163,7 +1163,7 @@ index a22d37212bbf..dc3c9fcd7489 100644
  #ifdef ANDROID
 diff --git a/ipc/chromium/src/base/message_pump_qt.cc b/ipc/chromium/src/base/message_pump_qt.cc
 deleted file mode 100644
-index 06ed2beb6da6..000000000000
+index 06ed2beb6d..0000000000
 --- a/ipc/chromium/src/base/message_pump_qt.cc
 +++ /dev/null
 @@ -1,174 +0,0 @@
@@ -1343,7 +1343,7 @@ index 06ed2beb6da6..000000000000
 -}  // namespace base
 diff --git a/ipc/chromium/src/base/message_pump_qt.cc b/ipc/chromium/src/base/message_pump_qt.cc
 new file mode 120000
-index 000000000000..9ff8ff0b222a
+index 0000000000..9ff8ff0b22
 --- /dev/null
 +++ b/ipc/chromium/src/base/message_pump_qt.cc
 @@ -0,0 +1 @@
@@ -1351,7 +1351,7 @@ index 000000000000..9ff8ff0b222a
 \ No newline at end of file
 diff --git a/ipc/chromium/src/base/message_pump_qt.h b/ipc/chromium/src/base/message_pump_qt.h
 deleted file mode 100644
-index 30dea4946c50..000000000000
+index 30dea4946c..0000000000
 --- a/ipc/chromium/src/base/message_pump_qt.h
 +++ /dev/null
 @@ -1,82 +0,0 @@
@@ -1439,14 +1439,14 @@ index 30dea4946c50..000000000000
 -#endif  // BASE_MESSAGE_PUMP_QT_H_
 diff --git a/ipc/chromium/src/base/message_pump_qt.h b/ipc/chromium/src/base/message_pump_qt.h
 new file mode 120000
-index 000000000000..bd45d37a88aa
+index 0000000000..bd45d37a88
 --- /dev/null
 +++ b/ipc/chromium/src/base/message_pump_qt.h
 @@ -0,0 +1 @@
 +../../../../../gecko-qt/ipc/chromium/src/base/message_pump_qt.h
 \ No newline at end of file
 diff --git a/ipc/glue/GeckoChildProcessHost.cpp b/ipc/glue/GeckoChildProcessHost.cpp
-index 4ce81491b7be..fb93c31210e9 100644
+index 4ce81491b7..fb93c31210 100644
 --- a/ipc/glue/GeckoChildProcessHost.cpp
 +++ b/ipc/glue/GeckoChildProcessHost.cpp
 @@ -329,7 +329,7 @@ typedef AndroidProcessLauncher ProcessLauncher;
@@ -1477,7 +1477,7 @@ index 4ce81491b7be..fb93c31210e9 100644
  #ifdef XP_UNIX
  Result<Ok, LaunchError> PosixProcessLauncher::DoSetup() {
 diff --git a/layout/base/nsPresContext.cpp b/layout/base/nsPresContext.cpp
-index 10e71c54e9ef..7e54b054a3ae 100644
+index 763371f3d8..3e34195589 100644
 --- a/layout/base/nsPresContext.cpp
 +++ b/layout/base/nsPresContext.cpp
 @@ -2156,6 +2156,11 @@ void nsPresContext::UserFontSetUpdated(gfxUserFontEntry* aUpdatedFont) {
@@ -1502,7 +1502,7 @@ index 10e71c54e9ef..7e54b054a3ae 100644
          (StyleSet()->UsesFontMetrics() || StyleSet()->UsesRootFontMetrics())
              ? RestyleHint::RecascadeSubtree()
 diff --git a/layout/style/nsMediaFeatures.cpp b/layout/style/nsMediaFeatures.cpp
-index 1f9613b8cd93..7661db0fd79e 100644
+index 1f9613b8cd..7661db0fd7 100644
 --- a/layout/style/nsMediaFeatures.cpp
 +++ b/layout/style/nsMediaFeatures.cpp
 @@ -256,7 +256,7 @@ bool Gecko_MediaFeatures_MatchesPlatform(StylePlatform aPlatform) {
@@ -1515,10 +1515,10 @@ index 1f9613b8cd93..7661db0fd79e 100644
        return true;
  #elif defined(XP_MACOSX)
 diff --git a/modules/libpref/init/StaticPrefList.yaml b/modules/libpref/init/StaticPrefList.yaml
-index d5f863b1082d..457facc254c7 100644
+index 3ec244a842..b303ab93da 100644
 --- a/modules/libpref/init/StaticPrefList.yaml
 +++ b/modules/libpref/init/StaticPrefList.yaml
-@@ -7768,7 +7768,7 @@
+@@ -7769,7 +7769,7 @@
    value: false
    mirror: always
  
@@ -1527,7 +1527,7 @@ index d5f863b1082d..457facc254c7 100644
    # -1 = disabled (no preblend, original behavior)
    #  0 = sRGB transfer
    # >0 = value/100.0 exponent
-@@ -7793,7 +7793,7 @@
+@@ -7794,7 +7794,7 @@
      mirror: always
  #endif
  
@@ -1537,7 +1537,7 @@ index d5f863b1082d..457facc254c7 100644
      type: RelaxedAtomicUint32
      value: 3
 diff --git a/toolkit/components/processtools/moz.build b/toolkit/components/processtools/moz.build
-index 60da6f23706a..cd04ca45b61a 100644
+index 60da6f2370..cd04ca45b6 100644
 --- a/toolkit/components/processtools/moz.build
 +++ b/toolkit/components/processtools/moz.build
 @@ -36,7 +36,7 @@ BROWSER_CHROME_MANIFESTS += ["tests/browser/browser.toml"]
@@ -1550,7 +1550,7 @@ index 60da6f23706a..cd04ca45b61a 100644
          UNIFIED_SOURCES += ["ProcInfo_bsd.cpp"]
      elif CONFIG["OS_TARGET"] == "SunOS":
 diff --git a/toolkit/library/moz.build b/toolkit/library/moz.build
-index 377b348dfd1b..2e194a1abaf7 100644
+index 377b348dfd..2e194a1aba 100644
 --- a/toolkit/library/moz.build
 +++ b/toolkit/library/moz.build
 @@ -186,7 +186,7 @@ if CONFIG["MOZ_WAYLAND"]:
@@ -1574,7 +1574,7 @@ index 377b348dfd1b..2e194a1abaf7 100644
      OS_LIBS += CONFIG["MOZ_LIBPROXY_LIBS"]
  
 diff --git a/toolkit/modules/AppConstants.sys.mjs b/toolkit/modules/AppConstants.sys.mjs
-index a26725ead2f7..b9d2d8e0d707 100644
+index a26725ead2..b9d2d8e0d7 100644
 --- a/toolkit/modules/AppConstants.sys.mjs
 +++ b/toolkit/modules/AppConstants.sys.mjs
 @@ -78,6 +78,8 @@ export var AppConstants = Object.freeze({
@@ -1587,7 +1587,7 @@ index a26725ead2f7..b9d2d8e0d707 100644
    "win",
  #elif XP_MACOSX
 diff --git a/toolkit/moz.build b/toolkit/moz.build
-index 1d4006082b75..be177daa006b 100644
+index 7935cafbaa..393fac67b0 100644
 --- a/toolkit/moz.build
 +++ b/toolkit/moz.build
 @@ -54,6 +54,8 @@ if CONFIG["MOZ_WIDGET_TOOLKIT"] == "gtk":
@@ -1598,9 +1598,9 @@ index 1d4006082b75..be177daa006b 100644
 +    DIRS += ["system/unixproxy"]
  elif CONFIG["MOZ_WIDGET_TOOLKIT"] == "cocoa":
      DIRS += [
-         "mozapps/macos-frameworks",
+         "mozapps/dmgInstallHelper",
 diff --git a/toolkit/moz.configure b/toolkit/moz.configure
-index 593f8b9b9cfc..9f47a04e25be 100644
+index 593f8b9b9c..9f47a04e25 100644
 --- a/toolkit/moz.configure
 +++ b/toolkit/moz.configure
 @@ -539,6 +539,7 @@ def toolkit_choices(target):
@@ -1722,7 +1722,7 @@ index 593f8b9b9cfc..9f47a04e25be 100644
          "--enable-libproxy",
          help="Enable libproxy support",
 diff --git a/toolkit/themes/moz.build b/toolkit/themes/moz.build
-index f7ddee71d2a7..6b27a768b056 100644
+index f7ddee71d2..6b27a768b0 100644
 --- a/toolkit/themes/moz.build
 +++ b/toolkit/themes/moz.build
 @@ -18,7 +18,7 @@ app = CONFIG["MOZ_BUILD_APP"]
@@ -1735,7 +1735,7 @@ index f7ddee71d2a7..6b27a768b056 100644
  elif app == "mobile/android":
      DIRS += ["mobile"]
 diff --git a/toolkit/xre/moz.build b/toolkit/xre/moz.build
-index 390b16041f35..b469578830e1 100644
+index 19215efcb4..e968885275 100644
 --- a/toolkit/xre/moz.build
 +++ b/toolkit/xre/moz.build
 @@ -101,6 +101,23 @@ elif CONFIG["MOZ_WIDGET_TOOLKIT"] == "uikit":
@@ -1763,7 +1763,7 @@ index 390b16041f35..b469578830e1 100644
      UNIFIED_SOURCES += [
          "nsNativeAppSupportUnix.cpp",
 diff --git a/toolkit/xre/nsAppRunner.cpp b/toolkit/xre/nsAppRunner.cpp
-index 9f7bc0300111..7f3bc625681f 100644
+index 6153d33b8e..2d6f7b3164 100644
 --- a/toolkit/xre/nsAppRunner.cpp
 +++ b/toolkit/xre/nsAppRunner.cpp
 @@ -2,6 +2,12 @@
@@ -1806,7 +1806,7 @@ index 9f7bc0300111..7f3bc625681f 100644
    }
  
    SaveToEnv("MOZ_LAUNCHED_CHILD=1");
-@@ -5066,6 +5083,25 @@ int XREMain::XRE_mainStartup(bool* aExitFlag,
+@@ -5064,6 +5081,25 @@ int XREMain::XRE_mainStartup(bool* aExitFlag,
    }
  #endif /* XP_WIN */
  
@@ -1832,7 +1832,7 @@ index 9f7bc0300111..7f3bc625681f 100644
  #if defined(MOZ_WIDGET_GTK)
    // setup for private colormap.  Ideally we'd like to do this
    // in nsAppShell::Create, but we need to get in before gtk
-@@ -6593,6 +6629,10 @@ int XREMain::XRE_main(int argc, char* argv[], const BootstrapConfig& aConfig) {
+@@ -6594,6 +6630,10 @@ int XREMain::XRE_main(int argc, char* argv[], const BootstrapConfig& aConfig) {
    mProfileLock->Unlock();
    gProfileLock = nullptr;
  
@@ -1844,7 +1844,7 @@ index 9f7bc0300111..7f3bc625681f 100644
    gLastAppBuildID.Truncate();
  
 diff --git a/toolkit/xre/nsEmbedFunctions.cpp b/toolkit/xre/nsEmbedFunctions.cpp
-index 8fd787a0b331..8873f960008b 100644
+index 8fd787a0b3..8873f96000 100644
 --- a/toolkit/xre/nsEmbedFunctions.cpp
 +++ b/toolkit/xre/nsEmbedFunctions.cpp
 @@ -4,6 +4,10 @@
@@ -1871,7 +1871,7 @@ index 8fd787a0b331..8873f960008b 100644
        PR_GetEnv("MOZ_DEBUG_CHILD_PAUSE")) {
 diff --git a/toolkit/xre/nsNativeAppSupportQt.cpp b/toolkit/xre/nsNativeAppSupportQt.cpp
 new file mode 120000
-index 000000000000..6e2ff273c9b5
+index 0000000000..6e2ff273c9
 --- /dev/null
 +++ b/toolkit/xre/nsNativeAppSupportQt.cpp
 @@ -0,0 +1 @@
@@ -1879,7 +1879,7 @@ index 000000000000..6e2ff273c9b5
 \ No newline at end of file
 diff --git a/toolkit/xre/nsNativeAppSupportQt.h b/toolkit/xre/nsNativeAppSupportQt.h
 new file mode 120000
-index 000000000000..f778c997c686
+index 0000000000..f778c997c6
 --- /dev/null
 +++ b/toolkit/xre/nsNativeAppSupportQt.h
 @@ -0,0 +1 @@
@@ -1887,7 +1887,7 @@ index 000000000000..f778c997c686
 \ No newline at end of file
 diff --git a/toolkit/xre/nsQAppInstance.cpp b/toolkit/xre/nsQAppInstance.cpp
 new file mode 100644
-index 000000000000..d6035bc34799
+index 0000000000..d6035bc347
 --- /dev/null
 +++ b/toolkit/xre/nsQAppInstance.cpp
 @@ -0,0 +1,29 @@
@@ -1922,7 +1922,7 @@ index 000000000000..d6035bc34799
 +}
 diff --git a/toolkit/xre/nsQAppInstance.h b/toolkit/xre/nsQAppInstance.h
 new file mode 100644
-index 000000000000..86881b7604d2
+index 0000000000..86881b7604
 --- /dev/null
 +++ b/toolkit/xre/nsQAppInstance.h
 @@ -0,0 +1,27 @@
@@ -1954,7 +1954,7 @@ index 000000000000..86881b7604d2
 +
 +#endif /* nsQAppInstance_h */
 diff --git a/uriloader/exthandler/moz.build b/uriloader/exthandler/moz.build
-index 2b9da3a738f4..5b51a38693be 100644
+index 2b9da3a738..5b51a38693 100644
 --- a/uriloader/exthandler/moz.build
 +++ b/uriloader/exthandler/moz.build
 @@ -91,6 +91,14 @@ elif CONFIG["MOZ_WIDGET_TOOLKIT"] == "android":
@@ -1980,7 +1980,7 @@ index 2b9da3a738f4..5b51a38693be 100644
 +    CXXFLAGS += CONFIG["MOZ_QT_CFLAGS"]
 diff --git a/uriloader/exthandler/unix/nsMIMEInfoQt.cpp b/uriloader/exthandler/unix/nsMIMEInfoQt.cpp
 new file mode 100644
-index 000000000000..72020064660e
+index 0000000000..7202006466
 --- /dev/null
 +++ b/uriloader/exthandler/unix/nsMIMEInfoQt.cpp
 @@ -0,0 +1,30 @@
@@ -2016,7 +2016,7 @@ index 000000000000..72020064660e
 +}
 diff --git a/uriloader/exthandler/unix/nsMIMEInfoQt.h b/uriloader/exthandler/unix/nsMIMEInfoQt.h
 new file mode 100644
-index 000000000000..35df6b6aa162
+index 0000000000..35df6b6aa1
 --- /dev/null
 +++ b/uriloader/exthandler/unix/nsMIMEInfoQt.h
 @@ -0,0 +1,20 @@
@@ -2041,7 +2041,7 @@ index 000000000000..35df6b6aa162
 +
 +#endif // nsMIMEInfoQt_h_
 diff --git a/uriloader/exthandler/unix/nsMIMEInfoUnix.cpp b/uriloader/exthandler/unix/nsMIMEInfoUnix.cpp
-index 887167221544..694f0b92a7d4 100644
+index 8871672215..694f0b92a7 100644
 --- a/uriloader/exthandler/unix/nsMIMEInfoUnix.cpp
 +++ b/uriloader/exthandler/unix/nsMIMEInfoUnix.cpp
 @@ -10,8 +10,20 @@
@@ -2067,7 +2067,7 @@ index 887167221544..694f0b92a7d4 100644
  
  NS_IMETHODIMP nsMIMEInfoUnix::GetDefaultExecutable(nsIFile** aExecutable) {
 diff --git a/widget/NativeKeyToDOMCodeName.inc b/widget/NativeKeyToDOMCodeName.inc
-index 8b132913f553..8a4ad5bab862 100644
+index 8b132913f5..8a4ad5bab8 100644
 --- a/widget/NativeKeyToDOMCodeName.inc
 +++ b/widget/NativeKeyToDOMCodeName.inc
 @@ -34,7 +34,7 @@
@@ -2080,7 +2080,7 @@ index 8b132913f553..8a4ad5bab862 100644
  // aNativeKey is hardware_keycode of GDKEvent or nativeScanCode of QKeyEvent.
  #  define CODE_MAP_X11(aCPPCodeName, aNativeKey)     \
 diff --git a/widget/NativeKeyToDOMKeyName.inc b/widget/NativeKeyToDOMKeyName.inc
-index f8d3d0e9f4c2..127b21ac44bc 100644
+index f8d3d0e9f4..127b21ac44 100644
 --- a/widget/NativeKeyToDOMKeyName.inc
 +++ b/widget/NativeKeyToDOMKeyName.inc
 @@ -23,6 +23,8 @@
@@ -3145,7 +3145,7 @@ index f8d3d0e9f4c2..127b21ac44bc 100644
 +#undef KEY_MAP_QT
  #undef KEY_MAP_ANDROID
 diff --git a/widget/Theme.cpp b/widget/Theme.cpp
-index 6ea267d340e0..2a6ccc1b3e63 100644
+index 6ea267d340..2a6ccc1b3e 100644
 --- a/widget/Theme.cpp
 +++ b/widget/Theme.cpp
 @@ -1499,7 +1499,7 @@ UniquePtr<ScrollbarDrawing> Theme::ScrollbarStyle() {
@@ -3158,7 +3158,7 @@ index 6ea267d340e0..2a6ccc1b3e63 100644
  #elif ANDROID
    return MakeUnique<ScrollbarDrawingAndroid>();
 diff --git a/widget/headless/HeadlessWidget.h b/widget/headless/HeadlessWidget.h
-index 9daa3334e7ec..c63d57f5d9e0 100644
+index 9daa3334e7..c63d57f5d9 100644
 --- a/widget/headless/HeadlessWidget.h
 +++ b/widget/headless/HeadlessWidget.h
 @@ -14,6 +14,13 @@
@@ -3176,7 +3176,7 @@ index 9daa3334e7ec..c63d57f5d9e0 100644
      mozilla::dom::WheelEvent_Binding::DOM_DELTA_LINE
  #elif defined(XP_WIN)
 diff --git a/widget/moz.build b/widget/moz.build
-index 813b1d5351b4..e924d2b9903f 100644
+index 813b1d5351..e924d2b990 100644
 --- a/widget/moz.build
 +++ b/widget/moz.build
 @@ -53,7 +53,7 @@ XPCOM_MANIFESTS += [
@@ -3211,7 +3211,7 @@ index 813b1d5351b4..e924d2b9903f 100644
      ]
 diff --git a/widget/qt b/widget/qt
 new file mode 120000
-index 000000000000..70bd9ea910ea
+index 0000000000..70bd9ea910
 --- /dev/null
 +++ b/widget/qt
 @@ -0,0 +1 @@

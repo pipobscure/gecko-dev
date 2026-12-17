@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Andrew Branson <andrew.branson@jolla.com>
 Date: Wed, 5 Aug 2026 12:55:15 +0200
-Subject: Disable desktop sharing for EmbedLite
+Subject: [PATCH 25/83] Disable desktop sharing for EmbedLite
 
 Reject unsupported desktop-capture engines without assertions and omit
 their implementation from EmbedLite builds.
@@ -13,7 +13,7 @@ their implementation from EmbedLite builds.
  4 files changed, 20 insertions(+), 9 deletions(-)
 
 diff --git a/dom/media/systemservices/CamerasParent.cpp b/dom/media/systemservices/CamerasParent.cpp
-index 40228cc3b36a..66124443c55b 100644
+index 40228cc3b3..66124443c5 100644
 --- a/dom/media/systemservices/CamerasParent.cpp
 +++ b/dom/media/systemservices/CamerasParent.cpp
 @@ -886,6 +886,14 @@ VideoEngine* CamerasParent::EnsureInitialized(CaptureEngine aEngine) {
@@ -32,7 +32,7 @@ index 40228cc3b36a..66124443c55b 100644
      return engine;
    }
 diff --git a/dom/media/systemservices/VideoEngine.cpp b/dom/media/systemservices/VideoEngine.cpp
-index 3909eda7dac0..b2e4a018a2d9 100644
+index 3909eda7da..b2e4a018a2 100644
 --- a/dom/media/systemservices/VideoEngine.cpp
 +++ b/dom/media/systemservices/VideoEngine.cpp
 @@ -5,7 +5,10 @@
@@ -48,7 +48,7 @@ index 3909eda7dac0..b2e4a018a2d9 100644
  #ifdef MOZ_WIDGET_ANDROID
  #  include "mozilla/jni/Utils.h"
 diff --git a/dom/media/systemservices/moz.build b/dom/media/systemservices/moz.build
-index f0d6241a8e83..2f6df9f5644c 100644
+index f0d6241a8e..2f6df9f564 100644
 --- a/dom/media/systemservices/moz.build
 +++ b/dom/media/systemservices/moz.build
 @@ -55,7 +55,7 @@ if CONFIG["MOZ_WEBRTC"]:
@@ -61,7 +61,7 @@ index f0d6241a8e83..2f6df9f5644c 100644
              "video_engine/desktop_capture_impl.cc",
              "video_engine/tab_capturer.cc",
 diff --git a/dom/media/systemservices/video_engine/video_capture_factory.cc b/dom/media/systemservices/video_engine/video_capture_factory.cc
-index f6a0ee670715..db8fc17da86a 100644
+index f6a0ee6707..db8fc17da8 100644
 --- a/dom/media/systemservices/video_engine/video_capture_factory.cc
 +++ b/dom/media/systemservices/video_engine/video_capture_factory.cc
 @@ -5,12 +5,15 @@

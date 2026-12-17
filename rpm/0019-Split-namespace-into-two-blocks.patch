@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: David Llewellyn-Jones <david@flypig.co.uk>
 Date: Sun, 1 Oct 2023 14:34:49 +0100
-Subject: Split namespace into two blocks
+Subject: [PATCH 19/83] Split namespace into two blocks
 
 The Qt 5.6.3 moc tool doesn't support combined namespaces from C++17
 like this:
@@ -21,7 +21,7 @@ needs to be parsed by the moc tool during the QtMozEmbed build.
  1 file changed, 4 insertions(+), 2 deletions(-)
 
 diff --git a/mfbt/MaybeStorageBase.h b/mfbt/MaybeStorageBase.h
-index dc4a9bbad62d..5f61f07829bb 100644
+index dc4a9bbad6..5f61f07829 100644
 --- a/mfbt/MaybeStorageBase.h
 +++ b/mfbt/MaybeStorageBase.h
 @@ -11,7 +11,8 @@

@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Raine Makelainen <raine.makelainen@jolla.com>
 Date: Fri, 31 Jan 2020 11:09:02 +0000
-Subject: Fix content action integration to work. Fixes JB#51235
+Subject: [PATCH 29/83] Fix content action integration to work. Fixes JB#51235
 
 [sailfishos][gecko] Use libcontentaction for custom-scheme URI handling.
 
@@ -26,7 +26,7 @@ Signed-off-by: Raine Makelainen <raine.makelainen@jolla.com>
  create mode 100644 uriloader/exthandler/nsContentHandlerApp.cpp
 
 diff --git a/toolkit/moz.configure b/toolkit/moz.configure
-index f68b7856143a..fe8668f98383 100644
+index f68b785614..fe8668f983 100644
 --- a/toolkit/moz.configure
 +++ b/toolkit/moz.configure
 @@ -622,12 +622,15 @@ with only_when(toolkit_qt):
@@ -58,7 +58,7 @@ index f68b7856143a..fe8668f98383 100644
      set_define("MOZ_ENABLE_QT5GEOPOSITION", True)
  
 diff --git a/uriloader/exthandler/moz.build b/uriloader/exthandler/moz.build
-index 5b51a38693be..71689cc8c000 100644
+index 5b51a38693..71689cc8c0 100644
 --- a/uriloader/exthandler/moz.build
 +++ b/uriloader/exthandler/moz.build
 @@ -105,6 +105,11 @@ elif CONFIG["MOZ_WIDGET_TOOLKIT"] == "windows":
@@ -75,7 +75,7 @@ index 5b51a38693be..71689cc8c000 100644
      "WebHandlerApp.sys.mjs",
 diff --git a/uriloader/exthandler/nsContentHandlerApp.cpp b/uriloader/exthandler/nsContentHandlerApp.cpp
 new file mode 100644
-index 000000000000..6214c569eb2b
+index 0000000000..6214c569eb
 --- /dev/null
 +++ b/uriloader/exthandler/nsContentHandlerApp.cpp
 @@ -0,0 +1,88 @@
@@ -168,7 +168,7 @@ index 000000000000..6214c569eb2b
 +  return NS_OK;
 +}
 diff --git a/uriloader/exthandler/nsContentHandlerApp.h b/uriloader/exthandler/nsContentHandlerApp.h
-index baa6cb0e1058..5b382f563b4d 100644
+index baa6cb0e10..5b382f563b 100644
 --- a/uriloader/exthandler/nsContentHandlerApp.h
 +++ b/uriloader/exthandler/nsContentHandlerApp.h
 @@ -2,27 +2,27 @@
@@ -212,7 +212,7 @@ index baa6cb0e1058..5b382f563b4d 100644
 +
 +#endif  // nsContentHandlerApp_h_
 diff --git a/uriloader/exthandler/unix/nsMIMEInfoUnix.cpp b/uriloader/exthandler/unix/nsMIMEInfoUnix.cpp
-index 694f0b92a7d4..5efc3b8d6c26 100644
+index 694f0b92a7..5efc3b8d6c 100644
 --- a/uriloader/exthandler/unix/nsMIMEInfoUnix.cpp
 +++ b/uriloader/exthandler/unix/nsMIMEInfoUnix.cpp
 @@ -10,6 +10,17 @@
@@ -325,7 +325,7 @@ index 694f0b92a7d4..5efc3b8d6c26 100644
 +}
 +#endif
 diff --git a/uriloader/exthandler/unix/nsMIMEInfoUnix.h b/uriloader/exthandler/unix/nsMIMEInfoUnix.h
-index b2b33e8eee2d..a855401568c9 100644
+index b2b33e8eee..a855401568 100644
 --- a/uriloader/exthandler/unix/nsMIMEInfoUnix.h
 +++ b/uriloader/exthandler/unix/nsMIMEInfoUnix.h
 @@ -18,6 +18,11 @@ class nsMIMEInfoUnix : public nsMIMEInfoImpl {
@@ -341,7 +341,7 @@ index b2b33e8eee2d..a855401568c9 100644
    NS_IMETHOD GetDefaultExecutable(nsIFile** aExecutable) override;
    NS_IMETHOD GetHasDefaultHandler(bool* _retval) override;
 diff --git a/uriloader/exthandler/unix/nsOSHelperAppService.cpp b/uriloader/exthandler/unix/nsOSHelperAppService.cpp
-index 5b0cc5e133f5..ef52174f7cf2 100644
+index 5b0cc5e133..ef52174f7c 100644
 --- a/uriloader/exthandler/unix/nsOSHelperAppService.cpp
 +++ b/uriloader/exthandler/unix/nsOSHelperAppService.cpp
 @@ -6,6 +6,11 @@
@@ -371,7 +371,7 @@ index 5b0cc5e133f5..ef52174f7cf2 100644
      *aHandlerExists = false;
  #endif
 diff --git a/xpcom/io/moz.build b/xpcom/io/moz.build
-index 7e27151ac634..d90bd2f2e2e8 100644
+index 7e27151ac6..d90bd2f2e2 100644
 --- a/xpcom/io/moz.build
 +++ b/xpcom/io/moz.build
 @@ -59,6 +59,8 @@ else:
@@ -384,7 +384,7 @@ index 7e27151ac634..d90bd2f2e2e8 100644
  XPIDL_MODULE = "xpcom_io"
  
 diff --git a/xpcom/io/nsLocalFileUnix.cpp b/xpcom/io/nsLocalFileUnix.cpp
-index 77ada6c087a2..1a9cd325390d 100644
+index 3875223f98..388c7a59bb 100644
 --- a/xpcom/io/nsLocalFileUnix.cpp
 +++ b/xpcom/io/nsLocalFileUnix.cpp
 @@ -69,6 +69,12 @@ static nsresult MacErrorMapper(OSErr inErr);
@@ -400,7 +400,7 @@ index 77ada6c087a2..1a9cd325390d 100644
  #include "nsNativeCharsetUtils.h"
  #include "nsTraceRefcnt.h"
  
-@@ -2365,6 +2371,15 @@ nsLocalFile::Launch() {
+@@ -2359,6 +2365,15 @@ nsLocalFile::Launch() {
    }
  
    return giovfs->LaunchFile(mPath);

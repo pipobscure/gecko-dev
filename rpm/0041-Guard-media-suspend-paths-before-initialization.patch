@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Andrew Branson <andrew.branson@jolla.com>
 Date: Tue, 5 May 2026 11:58:00 +0200
-Subject: Guard media suspend paths before initialization
+Subject: [PATCH 41/83] Guard media suspend paths before initialization
 
 Tab switching can suspend a media decoder before its state-machine
 initialization task has created the media sink.  Treat a missing sink as an
@@ -23,7 +23,7 @@ ShutdownState directly; the normal state path assumes mStateObj exists.
  1 file changed, 37 insertions(+), 4 deletions(-)
 
 diff --git a/dom/media/MediaDecoderStateMachine.cpp b/dom/media/MediaDecoderStateMachine.cpp
-index c6c5b47b23ec..e9eb39e91a8b 100644
+index c6c5b47b23..e9eb39e91a 100644
 --- a/dom/media/MediaDecoderStateMachine.cpp
 +++ b/dom/media/MediaDecoderStateMachine.cpp
 @@ -3361,7 +3361,9 @@ RefPtr<ShutdownPromise> MediaDecoderStateMachine::ShutdownState::Enter() {

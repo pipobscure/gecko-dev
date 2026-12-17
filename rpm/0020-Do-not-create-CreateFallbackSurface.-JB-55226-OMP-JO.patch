@@ -1,7 +1,8 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Raine Makelainen <raine.makelainen@jolla.com>
 Date: Thu, 19 Aug 2021 17:27:01 +0300
-Subject: Do not create CreateFallbackSurface. JB#55226 OMP#JOLLA-296
+Subject: [PATCH 20/83] Do not create CreateFallbackSurface. JB#55226
+ OMP#JOLLA-296
 
 Fallback surface creation was introduces in gecko mirror
 sha1 369ac65ffe5ef (https://bugzilla.mozilla.org/show_bug.cgi?id=1453501)
@@ -12,7 +13,7 @@ Signed-off-by: Raine Makelainen <raine.makelainen@jolla.com>
  1 file changed, 1 insertion(+), 26 deletions(-)
 
 diff --git a/gfx/gl/GLContextProviderEGL.cpp b/gfx/gl/GLContextProviderEGL.cpp
-index cfe28b1f9517..8931365ebee4 100644
+index cfe28b1f95..8931365ebe 100644
 --- a/gfx/gl/GLContextProviderEGL.cpp
 +++ b/gfx/gl/GLContextProviderEGL.cpp
 @@ -144,31 +144,6 @@ static bool is_power_of_two(int v) {

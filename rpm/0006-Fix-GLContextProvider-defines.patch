@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Andrew Branson <andrew.branson@jolla.com>
 Date: Thu, 6 Aug 2026 12:07:11 +0200
-Subject: Fix GLContextProvider defines
+Subject: [PATCH 06/83] Fix GLContextProvider defines
 
 Avoid declaring the configured EGL provider twice now that ESR140 also
 exposes EGL unconditionally.
@@ -13,7 +13,7 @@ Signed-off-by: Pavel Tumakaev <p.tumakaev@omprussia.ru>
  1 file changed, 10 insertions(+), 5 deletions(-)
 
 diff --git a/gfx/gl/GLContextProvider.h b/gfx/gl/GLContextProvider.h
-index b24679b56a59..dba736907b9c 100644
+index b24679b56a..dba736907b 100644
 --- a/gfx/gl/GLContextProvider.h
 +++ b/gfx/gl/GLContextProvider.h
 @@ -45,9 +45,11 @@ namespace gl {

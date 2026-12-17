@@ -1,8 +1,8 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Raine Makelainen <raine.makelainen@jolla.com>
 Date: Tue, 18 Aug 2020 10:22:14 +0300
-Subject: Revert "Bug 1333826 - Remove a few references from .mk files,
- r=mshal"
+Subject: [PATCH 17/83] Revert "Bug 1333826 - Remove a few references from .mk
+ files, r=mshal"
 
 This reverts commit beb6ea89256954a0efd254b1e74dc7f7e8baf98e.
 
@@ -12,7 +12,7 @@ Signed-off-by: Pavel Tumakaev <p.tumakaev@omprussia.ru>
  1 file changed, 3 insertions(+)
 
 diff --git a/config/config.mk b/config/config.mk
-index a290f01071b2..f9de33b07838 100644
+index a290f01071..f9de33b078 100644
 --- a/config/config.mk
 +++ b/config/config.mk
 @@ -242,6 +242,9 @@ endif

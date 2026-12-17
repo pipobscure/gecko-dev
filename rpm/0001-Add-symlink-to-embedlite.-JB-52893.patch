@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Raine Makelainen <raine.makelainen@jolla.com>
 Date: Tue, 26 Jan 2021 14:13:31 +0200
-Subject: Add symlink to embedlite. JB#52893
+Subject: [PATCH 01/83] Add symlink to embedlite. JB#52893
 
 ---
  mobile/sailfishos | 1 +
@@ -10,7 +10,7 @@ Subject: Add symlink to embedlite. JB#52893
 
 diff --git a/mobile/sailfishos b/mobile/sailfishos
 new file mode 120000
-index 000000000000..e5c6b32842fd
+index 0000000000..e5c6b32842
 --- /dev/null
 +++ b/mobile/sailfishos
 @@ -0,0 +1 @@

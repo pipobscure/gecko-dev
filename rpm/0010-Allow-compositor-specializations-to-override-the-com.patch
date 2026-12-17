@@ -1,7 +1,8 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Raine Makelainen <raine.makelainen@jolla.com>
 Date: Fri, 17 Apr 2020 12:44:15 +0300
-Subject: Allow compositor specializations to override the composite (part 2).
+Subject: [PATCH 10/83] Allow compositor specializations to override the
+ composite (part 2).
 
 Original author: Andrew den Exter <andrew.den.exter@qinetic.com.au>
 SHA1: ba21a8694e261769fa53e54a846eeaa651826769
@@ -20,7 +21,7 @@ Original author: Raine Makelainen <raine.makelainen@jolla.com>
  4 files changed, 17 insertions(+), 4 deletions(-)
 
 diff --git a/gfx/layers/ipc/CompositorVsyncScheduler.cpp b/gfx/layers/ipc/CompositorVsyncScheduler.cpp
-index 018e2388bf07..a18ea948b347 100644
+index 018e2388bf..a18ea948b3 100644
 --- a/gfx/layers/ipc/CompositorVsyncScheduler.cpp
 +++ b/gfx/layers/ipc/CompositorVsyncScheduler.cpp
 @@ -265,9 +265,8 @@ void CompositorVsyncScheduler::Composite(const VsyncEvent& aVsyncEvent,
@@ -50,7 +51,7 @@ index 018e2388bf07..a18ea948b347 100644
  
  bool CompositorVsyncScheduler::NeedsComposite() {
 diff --git a/gfx/layers/ipc/CompositorVsyncSchedulerOwner.h b/gfx/layers/ipc/CompositorVsyncSchedulerOwner.h
-index b07e07dfb75e..cfb6de0b8aa7 100644
+index b07e07dfb7..cfb6de0b8a 100644
 --- a/gfx/layers/ipc/CompositorVsyncSchedulerOwner.h
 +++ b/gfx/layers/ipc/CompositorVsyncSchedulerOwner.h
 @@ -24,6 +24,8 @@ class CompositorVsyncSchedulerOwner {
@@ -63,10 +64,10 @@ index b07e07dfb75e..cfb6de0b8aa7 100644
  
  }  // namespace layers
 diff --git a/gfx/layers/wr/WebRenderBridgeParent.cpp b/gfx/layers/wr/WebRenderBridgeParent.cpp
-index 0eeb9ac9a7f8..516dfd47c6a1 100644
+index 31c387c86c..1d5175f834 100644
 --- a/gfx/layers/wr/WebRenderBridgeParent.cpp
 +++ b/gfx/layers/wr/WebRenderBridgeParent.cpp
-@@ -3227,5 +3227,10 @@ WebRenderBridgeParentRef::~WebRenderBridgeParentRef() {
+@@ -3378,5 +3378,10 @@ WebRenderBridgeParentRef::~WebRenderBridgeParentRef() {
    MOZ_ASSERT(!mWebRenderBridge);
  }
  
@@ -78,7 +79,7 @@ index 0eeb9ac9a7f8..516dfd47c6a1 100644
  }  // namespace mozilla::layers
  #undef LOG
 diff --git a/gfx/layers/wr/WebRenderBridgeParent.h b/gfx/layers/wr/WebRenderBridgeParent.h
-index e54a1d267ee6..2cc7439d525a 100644
+index fe8351edd2..b085c050f8 100644
 --- a/gfx/layers/wr/WebRenderBridgeParent.h
 +++ b/gfx/layers/wr/WebRenderBridgeParent.h
 @@ -205,6 +205,8 @@ class WebRenderBridgeParent final : public PWebRenderBridgeParent,

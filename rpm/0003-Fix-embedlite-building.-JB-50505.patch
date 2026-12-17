@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: David Llewellyn-Jones <david@flypig.co.uk>
 Date: Wed, 9 Aug 2023 23:30:20 +0100
-Subject: Fix embedlite building. JB#50505
+Subject: [PATCH 03/83] Fix embedlite building. JB#50505
 
 Updates the build configuration for embedlite.
 
@@ -16,7 +16,7 @@ Co-authored-by: Raine Makelainen <raine.makelainen@jolla.com>
  1 file changed, 24 insertions(+)
 
 diff --git a/toolkit/moz.configure b/toolkit/moz.configure
-index 9f47a04e25be..d057ce9c8e34 100644
+index 9f47a04e25..d057ce9c8e 100644
 --- a/toolkit/moz.configure
 +++ b/toolkit/moz.configure
 @@ -3480,6 +3480,14 @@ option(env="MOZ_CRASHREPORTER_MOCK", help="Mock the crashreporter to test native

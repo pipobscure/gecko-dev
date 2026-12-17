@@ -1,0 +1,63 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pip <pip@pip.fyi>
+Date: Wed, 16 Dec 2026 23:00:19 +0100
+Subject: [PATCH 81/83] [sailfishos][qt] Wrap Qt headers in the system header
+ wrappers
+
+---
+ config/system-headers.mozbuild | 42 ++++++++++++++++++++++++++++++++++
+ 1 file changed, 42 insertions(+)
+
+diff --git a/config/system-headers.mozbuild b/config/system-headers.mozbuild
+index 34d8245c5c..0bf2237c6d 100644
+--- a/config/system-headers.mozbuild
++++ b/config/system-headers.mozbuild
+@@ -1391,6 +1391,48 @@ if CONFIG["OS_TARGET"] == "FreeBSD":
+         "sys/capsicum.h",
+     ]
+ 
++if CONFIG["MOZ_WIDGET_TOOLKIT"] == "qt":
++    # Qt declares its API with default visibility; clang rejects that
++    # under the hidden visibility pragma unless the headers are wrapped.
++    system_headers += [
++        "contentaction5/contentaction.h",
++        "QAbstractEventDispatcher",
++        "qabstracteventdispatcher.h",
++        "QByteArray",
++        "QColor",
++        "QCoreApplication",
++        "QDebug",
++        "QDesktopServices",
++        "QEvent",
++        "qevent.h",
++        "QFeedbackEffect",
++        "QFont",
++        "qfontinfo.h",
++        "QGeoPositionInfoSource",
++        "QGuiApplication",
++        "QIcon",
++        "QObject",
++        "qobject.h",
++        "QPageLayout",
++        "QPalette",
++        "QPixmap",
++        "QRect",
++        "QRectF",
++        "QScreen",
++        "QSharedPointer",
++        "qsocketnotifier.h",
++        "QString",
++        "QStringList",
++        "Qt",
++        "QTemporaryFile",
++        "QThread",
++        "qthread.h",
++        "QTimer",
++        "QTransform",
++        "QUrl",
++        "QWindow",
++    ]
++
+ if CONFIG["MOZ_APP_SYSTEM_HEADERS"]:
+     include("../" + CONFIG["MOZ_BUILD_APP"] + "/app-system-headers.mozbuild")
+ 

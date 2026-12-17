@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Simo Piiroinen <simo.piiroinen@jollamobile.com>
 Date: Fri, 28 Aug 2020 12:33:28 +0300
-Subject: Get the 12/24-hour time format from dconf
+Subject: [PATCH 38/83] Get the 12/24-hour time format from dconf
 
 Sailfish stores its time-format choice under an underscore-containing dconf
 key that cannot be represented by GSettings schemas. Read that key directly,
@@ -22,7 +22,7 @@ Signed-off-by: Raine Makelainen <raine.makelainen@jolla.com>
  3 files changed, 48 insertions(+), 1 deletion(-)
 
 diff --git a/intl/locale/gtk/OSPreferences_gtk.cpp b/intl/locale/gtk/OSPreferences_gtk.cpp
-index a2cb588a89bb..6c1b8c355cc0 100644
+index a2cb588a89..6c1b8c355c 100644
 --- a/intl/locale/gtk/OSPreferences_gtk.cpp
 +++ b/intl/locale/gtk/OSPreferences_gtk.cpp
 @@ -6,6 +6,14 @@
@@ -90,7 +90,7 @@ index a2cb588a89bb..6c1b8c355cc0 100644
      OverrideSkeletonHourCycle(hourCycle == 24, skeleton);
    }
 diff --git a/intl/locale/gtk/moz.build b/intl/locale/gtk/moz.build
-index ec451243ad4b..de78d82181bb 100644
+index ec451243ad..de78d82181 100644
 --- a/intl/locale/gtk/moz.build
 +++ b/intl/locale/gtk/moz.build
 @@ -6,6 +6,9 @@ SOURCES += ["OSPreferences_gtk.cpp"]
@@ -104,7 +104,7 @@ index ec451243ad4b..de78d82181bb 100644
  
  LOCAL_INCLUDES += [
 diff --git a/toolkit/library/moz.build b/toolkit/library/moz.build
-index 936b5416f31a..0222cc487730 100644
+index 936b5416f3..0222cc4877 100644
 --- a/toolkit/library/moz.build
 +++ b/toolkit/library/moz.build
 @@ -321,6 +321,9 @@ if CONFIG["OS_ARCH"] == "OpenBSD":

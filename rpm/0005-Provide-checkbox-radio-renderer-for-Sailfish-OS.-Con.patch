@@ -1,8 +1,8 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Pavel Tumakaev <p.tumakaev@omprussia.ru>
 Date: Tue, 11 May 2021 15:06:45 +0300
-Subject: Provide checkbox/radio renderer for Sailfish OS. Contributes to
- JB#52183
+Subject: [PATCH 05/83] Provide checkbox/radio renderer for Sailfish OS.
+ Contributes to JB#52183
 
 Adds a Sailfish OS specific renderer for checkboxes and radio buttons.
 The rendering is similar to the Android rendering, drawn directly using
@@ -43,7 +43,7 @@ Co-authored-by: David Llewellyn-Jones <david@flypig.co.uk>
  1 file changed, 4 insertions(+)
 
 diff --git a/layout/style/res/forms.css b/layout/style/res/forms.css
-index ad8f7773dd4e..cacde2ec1a08 100644
+index 334a2fbf08..58cbaf0f88 100644
 --- a/layout/style/res/forms.css
 +++ b/layout/style/res/forms.css
 @@ -439,6 +439,8 @@ input[type="radio"] {

@@ -1,7 +1,8 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Raine Makelainen <raine.makelainen@jolla.com>
 Date: Fri, 13 Nov 2020 10:31:26 +0200
-Subject: Hardcode loopback address for profile lock filename. JB#45654
+Subject: [PATCH 34/83] Hardcode loopback address for profile lock filename.
+ JB#45654
 
 When engine started without network PR_GetHostByName takes 20seconds
 when connman tries to resolve host name. As this is only used as part of the
@@ -13,7 +14,7 @@ Signed-off-by: Raine Makelainen <raine.makelainen@jolla.com>
  1 file changed, 2 insertions(+), 22 deletions(-)
 
 diff --git a/toolkit/profile/nsProfileLock.cpp b/toolkit/profile/nsProfileLock.cpp
-index 3d17171117c8..f2c006d38e30 100644
+index 3d17171117..f2c006d38e 100644
 --- a/toolkit/profile/nsProfileLock.cpp
 +++ b/toolkit/profile/nsProfileLock.cpp
 @@ -309,29 +309,9 @@ nsresult nsProfileLock::LockWithSymlink(nsIFile* aLockFile,

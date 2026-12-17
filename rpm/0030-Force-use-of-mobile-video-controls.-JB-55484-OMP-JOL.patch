@@ -1,14 +1,15 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Andrew den Exter <andrew.den.exter@jolla.com>
 Date: Fri, 1 Oct 2021 06:57:53 +0000
-Subject: Force use of mobile video controls. JB#55484 OMP#JOLLA-371
+Subject: [PATCH 30/83] Force use of mobile video controls. JB#55484
+ OMP#JOLLA-371
 
 ---
  toolkit/content/widgets/videocontrols.js | 6 +++---
  1 file changed, 3 insertions(+), 3 deletions(-)
 
 diff --git a/toolkit/content/widgets/videocontrols.js b/toolkit/content/widgets/videocontrols.js
-index cec4a857c651..f56200f28fd9 100644
+index cec4a857c6..f56200f28f 100644
 --- a/toolkit/content/widgets/videocontrols.js
 +++ b/toolkit/content/widgets/videocontrols.js
 @@ -19,7 +19,7 @@ this.VideoControlsWidget = class {

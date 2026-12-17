@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Andrew Branson <andrew.branson@jolla.com>
 Date: Wed, 5 Aug 2026 17:53:32 +0200
-Subject: Preload autoplay metadata before inaudible check
+Subject: [PATCH 47/83] Preload autoplay metadata before inaudible check
 
 Load metadata for blocked autoplay elements so Gecko can discover that a
 video has no audio track, then recompute preload once metadata is known.
@@ -10,10 +10,10 @@ video has no audio track, then recompute preload once metadata is known.
  1 file changed, 5 insertions(+)
 
 diff --git a/dom/media/mediaelement/HTMLMediaElement.cpp b/dom/media/mediaelement/HTMLMediaElement.cpp
-index aa7f010579c8..438295c8a84e 100644
+index ef7d93b148..e888f6ebe1 100644
 --- a/dom/media/mediaelement/HTMLMediaElement.cpp
 +++ b/dom/media/mediaelement/HTMLMediaElement.cpp
-@@ -3294,6 +3294,8 @@ void HTMLMediaElement::UpdatePreloadAction(
+@@ -3293,6 +3293,8 @@ void HTMLMediaElement::UpdatePreloadAction(
    // as we'll need it to play.
    if ((AllowedToPlay() && HasAttr(nsGkAtoms::autoplay)) || !mPaused) {
      nextAction = HTMLMediaElement::PRELOAD_ENOUGH;

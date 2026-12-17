@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Andrew Branson <andrew.branson@jolla.com>
 Date: Wed, 5 Aug 2026 11:46:40 +0200
-Subject: Restore fallback NotifyDidPaint timer for EmbedLite
+Subject: [PATCH 24/83] Restore fallback NotifyDidPaint timer for EmbedLite
 
 EmbedLite requires MozAfterPaint to release first-paint rendering in Qt.
 
@@ -14,7 +14,7 @@ acknowledgement and presentation teardown.
  2 files changed, 127 insertions(+), 2 deletions(-)
 
 diff --git a/layout/base/nsPresContext.cpp b/layout/base/nsPresContext.cpp
-index 7e54b054a3ae..333a5fb72123 100644
+index 3e34195589..6ed24652ef 100644
 --- a/layout/base/nsPresContext.cpp
 +++ b/layout/base/nsPresContext.cpp
 @@ -33,6 +33,9 @@
@@ -85,7 +85,7 @@ index 7e54b054a3ae..333a5fb72123 100644
          timing->NotifyContentfulCompositeForRootContentDocument(aTimeStamp);
        }
      }
-@@ -3140,6 +3165,80 @@ nsRootPresContext::nsRootPresContext(dom::Document* aDocument,
+@@ -3129,6 +3154,80 @@ nsRootPresContext::nsRootPresContext(dom::Document* aDocument,
                                       nsPresContextType aType)
      : nsPresContext(aDocument, aType) {}
  
@@ -167,10 +167,10 @@ index 7e54b054a3ae..333a5fb72123 100644
    if (!mWillPaintFallbackEvent.IsPending()) {
      mWillPaintFallbackEvent = MakeRefPtr<RunWillPaintObservers>(this);
 diff --git a/layout/base/nsPresContext.h b/layout/base/nsPresContext.h
-index 5f27c288fd02..3768423fe6b6 100644
+index 68726c6802..f69f1efd7d 100644
 --- a/layout/base/nsPresContext.h
 +++ b/layout/base/nsPresContext.h
-@@ -1458,8 +1458,23 @@ class nsPresContext : public nsISupports,
+@@ -1463,8 +1463,23 @@ class nsPresContext : public nsISupports,
  class nsRootPresContext final : public nsPresContext {
   public:
    nsRootPresContext(mozilla::dom::Document* aDocument, nsPresContextType aType);
@@ -194,7 +194,7 @@ index 5f27c288fd02..3768423fe6b6 100644
    /**
     * Add a runnable that will get called before the next paint. They will get
     * run eventually even if painting doesn't happen. They might run well before
-@@ -1494,6 +1509,17 @@ class nsRootPresContext final : public nsPresContext {
+@@ -1499,6 +1514,17 @@ class nsRootPresContext final : public nsPresContext {
  
    friend class nsPresContext;
  

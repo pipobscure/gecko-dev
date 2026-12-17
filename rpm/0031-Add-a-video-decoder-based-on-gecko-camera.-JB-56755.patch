@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Denis Grigorev <d.grigorev@omprussia.ru>
 Date: Wed, 17 Jun 2026 12:55:21 +0200
-Subject: Add a video decoder based on gecko-camera. JB#56755
+Subject: [PATCH 31/83] Add a video decoder based on gecko-camera. JB#56755
 
 Add the Gecko integration for the package-level gecko-camera decoder and
 link its sources into the media platform build.
@@ -17,7 +17,7 @@ Keep remote content decoders ahead of the local hardware fallback.
  create mode 120000 dom/media/platforms/gecko-camera
 
 diff --git a/dom/media/platforms/PDMFactory.cpp b/dom/media/platforms/PDMFactory.cpp
-index 6af74f901df0..e44e10c1d59a 100644
+index 6af74f901d..e44e10c1d5 100644
 --- a/dom/media/platforms/PDMFactory.cpp
 +++ b/dom/media/platforms/PDMFactory.cpp
 @@ -53,6 +53,9 @@
@@ -104,14 +104,14 @@ index 6af74f901df0..e44e10c1d59a 100644
  
 diff --git a/dom/media/platforms/gecko-camera b/dom/media/platforms/gecko-camera
 new file mode 120000
-index 000000000000..215967f59e8c
+index 0000000000..215967f59e
 --- /dev/null
 +++ b/dom/media/platforms/gecko-camera
 @@ -0,0 +1 @@
 +../../../../gecko-camera-decoder
 \ No newline at end of file
 diff --git a/dom/media/platforms/moz.build b/dom/media/platforms/moz.build
-index 1bd4af56f2a2..cc81530596a4 100644
+index 1bd4af56f2..cc81530596 100644
 --- a/dom/media/platforms/moz.build
 +++ b/dom/media/platforms/moz.build
 @@ -130,6 +130,17 @@ if CONFIG["MOZ_WIDGET_TOOLKIT"] == "android":
@@ -133,10 +133,10 @@ index 1bd4af56f2a2..cc81530596a4 100644
  
  # Add libFuzzer configuration directives
 diff --git a/modules/libpref/init/StaticPrefList.yaml b/modules/libpref/init/StaticPrefList.yaml
-index 457facc254c7..aadd37633541 100644
+index b303ab93da..3f3b649f13 100644
 --- a/modules/libpref/init/StaticPrefList.yaml
 +++ b/modules/libpref/init/StaticPrefList.yaml
-@@ -12578,6 +12578,19 @@
+@@ -12587,6 +12587,19 @@
      mirror: always
  #endif  # ANDROID
  

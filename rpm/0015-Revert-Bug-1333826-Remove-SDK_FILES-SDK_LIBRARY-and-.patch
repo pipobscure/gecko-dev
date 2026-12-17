@@ -1,8 +1,8 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Raine Makelainen <raine.makelainen@jolla.com>
 Date: Mon, 17 Aug 2020 17:05:05 +0300
-Subject: Revert "Bug 1333826 - Remove SDK_FILES, SDK_LIBRARY, and related
- is_sdk support in the build goop, r=mshal"
+Subject: [PATCH 15/83] Revert "Bug 1333826 - Remove SDK_FILES, SDK_LIBRARY,
+ and related is_sdk support in the build goop, r=mshal"
 
 This reverts commit ca77995f5d2a21fba8191989b3ebfb913abc3eab.
 
@@ -22,7 +22,7 @@ Signed-off-by: Pavel Tumakaev <p.tumakaev@omprussia.ru>
  11 files changed, 107 insertions(+), 6 deletions(-)
 
 diff --git a/config/rules.mk b/config/rules.mk
-index d03f5e7dbc5e..980ffae7b832 100644
+index d03f5e7dbc..980ffae7b8 100644
 --- a/config/rules.mk
 +++ b/config/rules.mk
 @@ -215,6 +215,8 @@ SIMPLE_PROGRAMS :=
@@ -54,7 +54,7 @@ index d03f5e7dbc5e..980ffae7b832 100644
  # CHROME PACKAGING
  
 diff --git a/intl/unicharutil/util/moz.build b/intl/unicharutil/util/moz.build
-index c93613429c91..5fc67b31f187 100644
+index c93613429c..5fc67b31f1 100644
 --- a/intl/unicharutil/util/moz.build
 +++ b/intl/unicharutil/util/moz.build
 @@ -33,3 +33,4 @@ GeneratedFile(
@@ -63,7 +63,7 @@ index c93613429c91..5fc67b31f187 100644
  FINAL_LIBRARY = "xul"
 +SDK_LIBRARY = True
 diff --git a/mozglue/build/moz.build b/mozglue/build/moz.build
-index 1fa4f8cba517..03b9e74e43c9 100644
+index 1fa4f8cba5..03b9e74e43 100644
 --- a/mozglue/build/moz.build
 +++ b/mozglue/build/moz.build
 @@ -12,6 +12,8 @@ elif CONFIG["OS_TARGET"] in ("WINNT", "Darwin", "Android"):
@@ -76,7 +76,7 @@ index 1fa4f8cba517..03b9e74e43c9 100644
  STATIC_LIBRARY_NAME = "mozglue"
  
 diff --git a/python/mozbuild/mozbuild/backend/recursivemake.py b/python/mozbuild/mozbuild/backend/recursivemake.py
-index fa4d2b57b1cb..2e85660c441d 100644
+index fa4d2b57b1..2e85660c44 100644
 --- a/python/mozbuild/mozbuild/backend/recursivemake.py
 +++ b/python/mozbuild/mozbuild/backend/recursivemake.py
 @@ -358,6 +358,7 @@ class RecursiveMakeBackend(MakeBackend):
@@ -122,7 +122,7 @@ index fa4d2b57b1cb..2e85660c441d 100644
          if not path:
              raise Exception("Cannot install to " + target)
 diff --git a/python/mozbuild/mozbuild/frontend/context.py b/python/mozbuild/mozbuild/frontend/context.py
-index c7ca0e4e7bfe..261bf910acb2 100644
+index c7ca0e4e7b..261bf910ac 100644
 --- a/python/mozbuild/mozbuild/frontend/context.py
 +++ b/python/mozbuild/mozbuild/frontend/context.py
 @@ -2027,6 +2027,33 @@ VARIABLES = {
@@ -160,7 +160,7 @@ index c7ca0e4e7bfe..261bf910acb2 100644
          StrictOrderingOnAppendList,
          list,
 diff --git a/python/mozbuild/mozbuild/frontend/data.py b/python/mozbuild/mozbuild/frontend/data.py
-index cb0492f67c97..3e780a60fa21 100644
+index cb0492f67c..3e780a60fa 100644
 --- a/python/mozbuild/mozbuild/frontend/data.py
 +++ b/python/mozbuild/mozbuild/frontend/data.py
 @@ -668,11 +668,14 @@ class Library(BaseLibrary):
@@ -235,7 +235,7 @@ index cb0492f67c97..3e780a60fa21 100644
      """Represents a generated file."""
  
 diff --git a/python/mozbuild/mozbuild/frontend/emitter.py b/python/mozbuild/mozbuild/frontend/emitter.py
-index 0e763ea1d6f0..a3bcd9528e04 100644
+index 0e763ea1d6..a3bcd9528e 100644
 --- a/python/mozbuild/mozbuild/frontend/emitter.py
 +++ b/python/mozbuild/mozbuild/frontend/emitter.py
 @@ -61,6 +61,7 @@ from .data import (
@@ -270,7 +270,7 @@ index 0e763ea1d6f0..a3bcd9528e04 100644
          ):
              if var == "MOZ_SRC_FILES":
 diff --git a/security/moz.build b/security/moz.build
-index 90bae217e5c8..c4a03e14cfed 100644
+index 90bae217e5..c4a03e14cf 100644
 --- a/security/moz.build
 +++ b/security/moz.build
 @@ -33,6 +33,8 @@ if CONFIG["MOZ_FOLD_LIBS"]:
@@ -283,7 +283,7 @@ index 90bae217e5c8..c4a03e14cfed 100644
          "nspr4",
          "nss3_static",
 diff --git a/toolkit/library/moz.build b/toolkit/library/moz.build
-index 2e194a1abaf7..936b5416f31a 100644
+index 2e194a1aba..936b5416f3 100644
 --- a/toolkit/library/moz.build
 +++ b/toolkit/library/moz.build
 @@ -113,6 +113,8 @@ def Libxul(name, output_category=None):
@@ -296,7 +296,7 @@ index 2e194a1abaf7..936b5416f31a 100644
  
  # Use a FINAL_LIBRARY for Libxul_defines to propagate from there. They wouldn't
 diff --git a/xpcom/glue/standalone/moz.build b/xpcom/glue/standalone/moz.build
-index b933b8daa0b7..91495db6135e 100644
+index b933b8daa0..91495db613 100644
 --- a/xpcom/glue/standalone/moz.build
 +++ b/xpcom/glue/standalone/moz.build
 @@ -10,6 +10,7 @@ SOURCES += [
@@ -308,7 +308,7 @@ index b933b8daa0b7..91495db6135e 100644
  STATIC_LIBRARY_NAME = "xpcomglue"
  
 diff --git a/xpcom/idl-parser/xpidl/moz.build b/xpcom/idl-parser/xpidl/moz.build
-index 06cdd3330718..d3c3e6eb3f51 100644
+index 06cdd33307..d3c3e6eb3f 100644
 --- a/xpcom/idl-parser/xpidl/moz.build
 +++ b/xpcom/idl-parser/xpidl/moz.build
 @@ -7,3 +7,9 @@ PYTHON_UNITTEST_MANIFESTS += [

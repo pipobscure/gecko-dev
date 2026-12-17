@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Raine Makelainen <raine.makelainen@jolla.com>
 Date: Wed, 5 Aug 2026 10:43:18 +0200
-Subject: Restore SDK installation support
+Subject: [PATCH 16/83] Restore SDK installation support
 
 Port the old make-sdk revert part that the Sailfish installer still uses.
 
@@ -11,7 +11,7 @@ The standalone SDK archive and upload machinery is not needed by the RPM build.
  1 file changed, 20 insertions(+), 1 deletion(-)
 
 diff --git a/toolkit/mozapps/installer/packager.mk b/toolkit/mozapps/installer/packager.mk
-index 2322886ca517..05e4f894045c 100644
+index 2322886ca5..05e4f89404 100644
 --- a/toolkit/mozapps/installer/packager.mk
 +++ b/toolkit/mozapps/installer/packager.mk
 @@ -158,7 +158,9 @@ GARBAGE += make-package

@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pip <pip@pip.fyi>
+Date: Thu, 17 Dec 2026 12:56:04 +0100
+Subject: [PATCH 82/83] [sailfishos][startupcache] Allow embedders to choose
+ the cache clean marker
+
+---
+ startupcache/StartupCache.cpp | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/startupcache/StartupCache.cpp b/startupcache/StartupCache.cpp
+index ecc3de19e6..6a30791b32 100644
+--- a/startupcache/StartupCache.cpp
++++ b/startupcache/StartupCache.cpp
+@@ -36,6 +36,11 @@
+ #include "GeckoProfiler.h"
+ #include "nsAppRunner.h"
+ #include "xpcpublic.h"
++
++// The package manager touches this file when the engine is upgraded.
++#ifndef MOZ_EMBED_CACHE_CLEAN_MARKER
++#  define MOZ_EMBED_CACHE_CLEAN_MARKER "/var/lib/_MOZEMBED_CACHE_CLEAN_"
++#endif
+ #ifdef MOZ_BACKGROUNDTASKS
+ #  include "mozilla/BackgroundTasks.h"
+ #endif
+@@ -181,7 +186,7 @@ StartupCache::~StartupCache() { UnregisterWeakMemoryReporter(this); }
+ static nsresult ClearStartupCacheIfNeeded(nsIFile* aCacheFile,
+                                           bool aCustomCacheFile) {
+   nsCOMPtr<nsIFile> systemStamp;
+-  MOZ_TRY(NS_NewLocalFile(u"/var/lib/_MOZEMBED_CACHE_CLEAN_"_ns,
++  MOZ_TRY(NS_NewLocalFile(NS_LITERAL_STRING_FROM_CSTRING(MOZ_EMBED_CACHE_CLEAN_MARKER),
+                           getter_AddRefs(systemStamp)));
+ 
+   bool stampExists = false;

@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: David Llewellyn-Jones <david@flypig.co.uk>
 Date: Tue, 22 Aug 2023 09:12:27 +0100
-Subject: Reduce Rust build requirements
+Subject: [PATCH 08/83] Reduce Rust build requirements
 
 Drop debuginfo for Rust components and reduce optimisation when building
 swgl.
@@ -29,7 +29,7 @@ may be a better fix.
  2 files changed, 3 insertions(+), 5 deletions(-)
 
 diff --git a/build/moz.configure/rust.configure b/build/moz.configure/rust.configure
-index 93ecdd9db88b..8109d74fb3cf 100644
+index 93ecdd9db8..8109d74fb3 100644
 --- a/build/moz.configure/rust.configure
 +++ b/build/moz.configure/rust.configure
 @@ -663,7 +663,6 @@ set_config("CARGO_PROFILE_DEV_OPT_LEVEL", rustc_opt_level)
@@ -60,7 +60,7 @@ index 93ecdd9db88b..8109d74fb3cf 100644
      opts = []
  
 diff --git a/gfx/wr/swgl/build.rs b/gfx/wr/swgl/build.rs
-index 66e22ce7d5a8..1687b4dfe8b4 100644
+index 66e22ce7d5..1687b4dfe8 100644
 --- a/gfx/wr/swgl/build.rs
 +++ b/gfx/wr/swgl/build.rs
 @@ -214,7 +214,7 @@ fn main() {

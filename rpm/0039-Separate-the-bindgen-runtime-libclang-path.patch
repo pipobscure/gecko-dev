@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Andrew Branson <andrew.branson@jolla.com>
 Date: Wed, 5 Aug 2026 16:52:58 +0200
-Subject: Separate the bindgen runtime libclang path
+Subject: [PATCH 39/83] Separate the bindgen runtime libclang path
 
 Sailfish cross builds need configure to inspect the target SDK's libclang
 while host Rust build scripts load an executable host-architecture library.
@@ -19,7 +19,7 @@ C++17 language mode to libclang.
  2 files changed, 26 insertions(+)
 
 diff --git a/build/moz.configure/bindgen.configure b/build/moz.configure/bindgen.configure
-index 078937ddcdae..5182c6ef74c0 100644
+index 078937ddcd..5182c6ef74 100644
 --- a/build/moz.configure/bindgen.configure
 +++ b/build/moz.configure/bindgen.configure
 @@ -93,6 +93,11 @@ option(
@@ -61,7 +61,7 @@ index 078937ddcdae..5182c6ef74c0 100644
      return args + (clang_flags or []) + (all_arm_flags or [])
  
 diff --git a/config/makefiles/rust.mk b/config/makefiles/rust.mk
-index 06893db33c7e..01bd98193d77 100644
+index 06893db33c..01bd98193d 100644
 --- a/config/makefiles/rust.mk
 +++ b/config/makefiles/rust.mk
 @@ -276,7 +276,16 @@ export RUSTC

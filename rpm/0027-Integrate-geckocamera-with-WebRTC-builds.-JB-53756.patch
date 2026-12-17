@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Andrew Branson <andrew.branson@jolla.com>
 Date: Wed, 5 Aug 2026 13:09:46 +0200
-Subject: Integrate geckocamera with WebRTC builds. JB#53756
+Subject: [PATCH 27/83] Integrate geckocamera with WebRTC builds. JB#53756
 
 Require geckocamera for WebRTC EmbedLite builds, select the Sailfish
 capture sources, and omit desktop and PipeWire capture targets.
@@ -15,7 +15,7 @@ retain the configured NSPR include path for geckocamera builds.
  3 files changed, 71 insertions(+), 17 deletions(-)
 
 diff --git a/third_party/libwebrtc/modules/video_capture/video_capture_internal_impl_gn/moz.build b/third_party/libwebrtc/modules/video_capture/video_capture_internal_impl_gn/moz.build
-index aba5cf5837e9..5b0e60ba5e98 100644
+index aba5cf5837..5b0e60ba5e 100644
 --- a/third_party/libwebrtc/modules/video_capture/video_capture_internal_impl_gn/moz.build
 +++ b/third_party/libwebrtc/modules/video_capture/video_capture_internal_impl_gn/moz.build
 @@ -7,9 +7,15 @@
@@ -139,10 +139,10 @@ index aba5cf5837e9..5b0e60ba5e98 100644
      DEFINES["WEBRTC_USE_PIPEWIRE"] = True
      DEFINES["_GNU_SOURCE"] = True
 diff --git a/third_party/libwebrtc/moz.build b/third_party/libwebrtc/moz.build
-index dd7816f701a1..4eb48f56bcac 100644
+index ab13d9f16e..097513cf0b 100644
 --- a/third_party/libwebrtc/moz.build
 +++ b/third_party/libwebrtc/moz.build
-@@ -701,6 +701,17 @@ if CONFIG["OS_TARGET"] == "Linux" and CONFIG["TARGET_CPU"] == "x86_64":
+@@ -704,6 +704,17 @@ if CONFIG["OS_TARGET"] == "Linux" and CONFIG["TARGET_CPU"] == "x86_64":
          "/third_party/libwebrtc/third_party/libepoxy/libepoxy_gn"
      ]
  
@@ -161,7 +161,7 @@ index dd7816f701a1..4eb48f56bcac 100644
  
      DIRS += [
 diff --git a/toolkit/moz.configure b/toolkit/moz.configure
-index d057ce9c8e34..f68b7856143a 100644
+index d057ce9c8e..f68b785614 100644
 --- a/toolkit/moz.configure
 +++ b/toolkit/moz.configure
 @@ -3484,8 +3484,17 @@ set_config("MOZ_CRASHREPORTER_MOCK", True, when="MOZ_CRASHREPORTER_MOCK")

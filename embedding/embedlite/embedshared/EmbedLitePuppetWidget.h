@@ -58,6 +58,10 @@ public:
   virtual float GetDPI() override;
 
   virtual bool AsyncPanZoomEnabled() const override;
+  // The hosted root nsWindow owns the compositor session and APZ.
+  virtual void UpdateZoomConstraints(
+      const uint32_t& aPresShellId, const ScrollableLayerGuid::ViewID& aViewId,
+      const mozilla::Maybe<ZoomConstraints>& aConstraints) override;
 
   virtual void CreateCompositor() override;
   virtual void CreateCompositor(int aWidth, int aHeight) override;

@@ -310,6 +310,20 @@ bool EmbedLitePuppetWidget::AsyncPanZoomEnabled() const
   return true;
 }
 
+void EmbedLitePuppetWidget::UpdateZoomConstraints(
+    const uint32_t& aPresShellId, const ScrollableLayerGuid::ViewID& aViewId,
+    const mozilla::Maybe<ZoomConstraints>& aConstraints)
+{
+  // Documents in this widget paint into the root window's layer tree, whose
+  // APZ needs their zoom constraints. Without them APZ keeps its default,
+  // which does not allow zooming, and ignores pinches.
+  if (nsIWidget* parent = GetParent()) {
+    parent->UpdateZoomConstraints(aPresShellId, aViewId, aConstraints);
+    return;
+  }
+  nsIWidget::UpdateZoomConstraints(aPresShellId, aViewId, aConstraints);
+}
+
 void EmbedLitePuppetWidget::CreateCompositor()
 {
   MOZ_ASSERT(false, "nsWindow will create compositor");

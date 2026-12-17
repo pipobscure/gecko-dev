@@ -36,6 +36,19 @@ DirProvider::Release()
   return 0;
 }
 
+// Embedders that install their own copy of embedlite-components next to the
+// system one override these at build time.
+#ifndef EMBEDLITE_COMPONENTS_DIR
+#  if defined(HAVE_USR_LIB64_DIR) && defined(__LP64__)
+#    define EMBEDLITE_COMPONENTS_DIR "/usr/lib64/mozembedlite"
+#  else
+#    define EMBEDLITE_COMPONENTS_DIR "/usr/lib/mozembedlite"
+#  endif
+#endif
+#ifndef EMBEDLITE_USER_SEARCH_DIR
+#  define EMBEDLITE_USER_SEARCH_DIR ".local/share/org.sailfishos/browser/searchEngines"
+#endif
+
 NS_IMETHODIMP
 DirProvider::GetFile(const char* aKey, bool* aPersist,
                      nsIFile* *aResult)
@@ -43,11 +56,7 @@ DirProvider::GetFile(const char* aKey, bool* aPersist,
   if (!strcmp(aKey, NS_SYSTEM_SEARCH_DIR_KEY)) {
     nsCOMPtr<nsIFile> file;
     nsresult rv;
-#if defined(HAVE_USR_LIB64_DIR) && defined(__LP64__)
-    rv = NS_NewNativeLocalFile(nsDependentCString("/usr/lib64/mozembedlite/chrome/embedlite/content"), getter_AddRefs(file));
-#else
-    rv = NS_NewNativeLocalFile(nsDependentCString("/usr/lib/mozembedlite/chrome/embedlite/content"), getter_AddRefs(file));
-#endif
+    rv = NS_NewNativeLocalFile(nsDependentCString(EMBEDLITE_COMPONENTS_DIR "/chrome/embedlite/content"), getter_AddRefs(file));
     if (file && NS_SUCCEEDED(rv))
       file.forget(aResult);
     return rv;
@@ -65,7 +74,7 @@ DirProvider::GetFile(const char* aKey, bool* aPersist,
     } else {
       rv = NS_NewNativeLocalFile(nsDependentCString(PR_GetEnv("HOME")), getter_AddRefs(file));
       if (NS_SUCCEEDED(rv)) {
-        rv = file->AppendRelativeNativePath(".local/share/org.sailfishos/browser/searchEngines"_ns);
+        rv = file->AppendRelativeNativePath(nsLiteralCString(EMBEDLITE_USER_SEARCH_DIR));
       }
 
     }

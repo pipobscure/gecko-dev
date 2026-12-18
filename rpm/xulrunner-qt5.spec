@@ -141,6 +141,8 @@ Patch80:     0080-Restore-native-colour-scheme-fallback-for-ambience-m.patch
 Patch81:     0081-sailfishos-qt-Wrap-Qt-headers-in-the-system-header-w.patch
 Patch82:     0082-sailfishos-startupcache-Allow-embedders-to-choose-th.patch
 Patch83:     0083-sailfishos-gfx-Validate-Fontconfig-font-descriptors-.patch
+Patch84:     0084-sailfishos-webauthn-Offer-HID-authenticators-that-re.patch
+Patch85:     0085-sailfishos-webauthn-Require-the-platform-HID-authent.patch
 
 BuildRequires:  rust >= 1.90.0
 BuildRequires:  rust-std-static >= 1.90.0

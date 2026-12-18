@@ -1,0 +1,130 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Philipp Dunkel <pip@pipobscure.com>
+Date: Fri, 18 Dec 2026 14:53:54 +0100
+Subject: [PATCH 84/85] [sailfishos][webauthn] Offer HID authenticators that
+ report "plat" as platform authenticators
+
+EmbedLite embedders such as Waves on Sailfish OS get their built-in
+authenticator (linux-id) over uhid, so authenticator-rs reaches it on the
+USB transport. Add security.webauth.webauthn_usbtoken_platform (on for
+EmbedLite): isUVPAA and getClientCapabilities report a user-verifying
+platform authenticator, and requests for platform attachment are allowed
+but rejected unless the authenticator's GetInfo sets "plat". Credentials
+from such authenticators list the "internal" transport.
+---
+ dom/webauthn/PublicKeyCredential.cpp     |  8 ++++++--
+ dom/webauthn/authrs_bridge/src/lib.rs    | 25 ++++++++++++++++--------
+ modules/libpref/init/StaticPrefList.yaml | 14 +++++++++++++
+ 3 files changed, 37 insertions(+), 10 deletions(-)
+
+diff --git a/dom/webauthn/PublicKeyCredential.cpp b/dom/webauthn/PublicKeyCredential.cpp
+index a5c4ebb517..6ffa857508 100644
+--- a/dom/webauthn/PublicKeyCredential.cpp
++++ b/dom/webauthn/PublicKeyCredential.cpp
+@@ -228,7 +228,9 @@ already_AddRefed<Promise> PublicKeyCredential::GetClientCapabilities(
+ #if defined(XP_MACOSX) || defined(XP_WIN) || defined(MOZ_WIDGET_ANDROID)
+   entry->mValue = true;
+ #else
+-  entry->mValue = false;
++  entry->mValue =
++      StaticPrefs::security_webauth_webauthn_enable_usbtoken() &&
++      StaticPrefs::security_webauth_webauthn_usbtoken_platform();
+ #endif
+ 
+   entry = capabilities.Entries().AppendElement();
+@@ -252,7 +254,9 @@ already_AddRefed<Promise> PublicKeyCredential::GetClientCapabilities(
+ #if defined(XP_MACOSX) || defined(XP_WIN) || defined(MOZ_WIDGET_ANDROID)
+   entry->mValue = true;
+ #else
+-  entry->mValue = false;
++  entry->mValue =
++      StaticPrefs::security_webauth_webauthn_enable_usbtoken() &&
++      StaticPrefs::security_webauth_webauthn_usbtoken_platform();
+ #endif
+ 
+   promise->MaybeResolve(capabilities);
+diff --git a/dom/webauthn/authrs_bridge/src/lib.rs b/dom/webauthn/authrs_bridge/src/lib.rs
+index c06b1242e8..cce78f2666 100644
+--- a/dom/webauthn/authrs_bridge/src/lib.rs
++++ b/dom/webauthn/authrs_bridge/src/lib.rs
+@@ -227,12 +227,9 @@ impl WebAuthnRegisterResult {
+     xpcom_method!(get_transports => GetTransports() -> ThinVec<nsString>);
+     fn get_transports(&self) -> Result<ThinVec<nsString>, nsresult> {
+         // The list that we return here might be included in a future GetAssertion request as a
+-        // hint as to which transports to try. In production, we only support the "usb" transport.
+-        // In tests, the result is not very important, but we can at least return "internal" if
+-        // we're simulating platform attachment.
+-        if static_prefs::pref!("security.webauth.webauthn_enable_softtoken")
+-            && self.result.borrow().attachment == AuthenticatorAttachment::Platform
+-        {
++        // hint as to which transports to try. Authenticators that report platform attachment are
++        // built in (or simulated in tests), so we return "internal" for them and "usb" otherwise.
++        if self.result.borrow().attachment == AuthenticatorAttachment::Platform {
+             Ok(thin_vec![nsString::from("internal")])
+         } else {
+             Ok(thin_vec![nsString::from("usb")])
+@@ -749,7 +746,7 @@ impl AuthrsService {
+     xpcom_method!(get_is_uvpaa => GetIsUVPAA() -> bool);
+     fn get_is_uvpaa(&self) -> Result<bool, nsresult> {
+         if static_prefs::pref!("security.webauth.webauthn_enable_usbtoken") {
+-            Ok(false)
++            Ok(static_prefs::pref!("security.webauth.webauthn_usbtoken_platform"))
+         } else if static_prefs::pref!("security.webauth.webauthn_enable_softtoken") {
+             Ok(self
+                 .test_token_manager
+@@ -839,10 +836,13 @@ impl AuthrsService {
+             .to_result()
+             .is_ok()
+         {
+-            if authenticator_attachment.eq("platform") {
++            if authenticator_attachment.eq("platform")
++                && !static_prefs::pref!("security.webauth.webauthn_usbtoken_platform")
++            {
+                 return Err(NS_ERROR_FAILURE);
+             }
+         }
++        let platform_required = authenticator_attachment.eq("platform");
+ 
+         let mut credential_protection_policy = None;
+         let mut enforce_credential_protection_policy = None;
+@@ -988,6 +988,15 @@ impl AuthrsService {
+                 let TransactionPromise::Register(ref promise) = state.promise else {
+                     return;
+                 };
++                let result = match result {
++                    Ok(r)
++                        if platform_required
++                            && r.attachment != AuthenticatorAttachment::Platform =>
++                    {
++                        Err(AuthenticatorError::Platform)
++                    }
++                    r => r,
++                };
+                 if let Err(AuthenticatorError::CredentialExcluded) = result {
+                     let _ = send_prompt(
+                         BrowserPromptType::AlreadyRegistered,
+diff --git a/modules/libpref/init/StaticPrefList.yaml b/modules/libpref/init/StaticPrefList.yaml
+index 887a5335ea..ac40b5e9d3 100644
+--- a/modules/libpref/init/StaticPrefList.yaml
++++ b/modules/libpref/init/StaticPrefList.yaml
+@@ -18498,6 +18498,20 @@
+   mirror: always
+   rust: true
+ 
++# Treat the authenticator-rs USB transport as a user-verifying platform
++# authenticator: set where a built-in authenticator is attached as a HID
++# device (Sailfish OS with linux-id). It is credited with platform
++# attachment only when its authenticatorGetInfo sets the "plat" option.
++- name: security.webauth.webauthn_usbtoken_platform
++  type: RelaxedAtomicBool
++#ifdef MOZ_EMBEDLITE
++  value: true
++#else
++  value: false
++#endif
++  mirror: always
++  rust: true
++
+ # Skip direct attestation consent prompts
+ - name: security.webauthn.always_allow_direct_attestation
+   type: RelaxedAtomicBool

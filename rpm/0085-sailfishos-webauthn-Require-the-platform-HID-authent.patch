@@ -1,0 +1,259 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Philipp Dunkel <pip@pipobscure.com>
+Date: Fri, 18 Dec 2026 15:20:18 +0100
+Subject: [PATCH 85/85] [sailfishos][webauthn] Require the platform HID
+ authenticator to be present
+
+isUVPAA and the platform authenticator client capabilities are true only
+while a hidraw device named by
+security.webauth.webauthn_usbtoken_platform.hid_name ("linux-id" for
+EmbedLite) exists, so Waves does not claim a platform authenticator on a
+phone without linux-id. getClientCapabilities asks the parent through the
+isUVPAA request, since only the parent may look at /sys.
+---
+ dom/webauthn/PublicKeyCredential.cpp     | 22 +++++---
+ dom/webauthn/WebAuthnHandler.cpp         | 23 +++++++++
+ dom/webauthn/WebAuthnHandler.h           |  6 +++
+ dom/webauthn/WebAuthnService.cpp         | 65 ++++++++++++++++++++++++
+ dom/webauthn/authrs_bridge/src/lib.rs    |  2 +-
+ modules/libpref/init/StaticPrefList.yaml | 18 +++++--
+ 6 files changed, 125 insertions(+), 11 deletions(-)
+
+diff --git a/dom/webauthn/PublicKeyCredential.cpp b/dom/webauthn/PublicKeyCredential.cpp
+index 6ffa857508..53cfdfa4a5 100644
+--- a/dom/webauthn/PublicKeyCredential.cpp
++++ b/dom/webauthn/PublicKeyCredential.cpp
+@@ -228,9 +228,7 @@ already_AddRefed<Promise> PublicKeyCredential::GetClientCapabilities(
+ #if defined(XP_MACOSX) || defined(XP_WIN) || defined(MOZ_WIDGET_ANDROID)
+   entry->mValue = true;
+ #else
+-  entry->mValue =
+-      StaticPrefs::security_webauth_webauthn_enable_usbtoken() &&
+-      StaticPrefs::security_webauth_webauthn_usbtoken_platform();
++  entry->mValue = false;
+ #endif
+ 
+   entry = capabilities.Entries().AppendElement();
+@@ -254,9 +252,21 @@ already_AddRefed<Promise> PublicKeyCredential::GetClientCapabilities(
+ #if defined(XP_MACOSX) || defined(XP_WIN) || defined(MOZ_WIDGET_ANDROID)
+   entry->mValue = true;
+ #else
+-  entry->mValue =
+-      StaticPrefs::security_webauth_webauthn_enable_usbtoken() &&
+-      StaticPrefs::security_webauth_webauthn_usbtoken_platform();
++  entry->mValue = false;
++#endif
++
++#if !defined(XP_MACOSX) && !defined(XP_WIN) && !defined(MOZ_WIDGET_ANDROID)
++  if (StaticPrefs::security_webauth_webauthn_enable_usbtoken() &&
++      StaticPrefs::security_webauth_webauthn_usbtoken_platform()) {
++    nsCOMPtr<nsPIDOMWindowInner> window =
++        do_QueryInterface(aGlobal.GetAsSupports());
++    if (window) {
++      RefPtr<WebAuthnHandler> handler =
++          window->Navigator()->Credentials()->GetWebAuthnHandler();
++      handler->ResolveClientCapabilities(promise, std::move(capabilities));
++      return promise.forget();
++    }
++  }
+ #endif
+ 
+   promise->MaybeResolve(capabilities);
+diff --git a/dom/webauthn/WebAuthnHandler.cpp b/dom/webauthn/WebAuthnHandler.cpp
+index 7bae79e0a8..396b602f40 100644
+--- a/dom/webauthn/WebAuthnHandler.cpp
++++ b/dom/webauthn/WebAuthnHandler.cpp
+@@ -693,6 +693,29 @@ void WebAuthnHandler::IsUVPAA(const RefPtr<Promise>& aPromise) {
+       });
+ }
+ 
++void WebAuthnHandler::ResolveClientCapabilities(
++    const RefPtr<Promise>& aPromise, Record<nsString, bool>&& aCapabilities) {
++  if (!MaybeCreateActor()) {
++    aPromise->MaybeResolve(aCapabilities);
++    return;
++  }
++
++  mActor->SendRequestIsUVPAA()->Then(
++      GetCurrentSerialEventTarget(), __func__,
++      [promise = RefPtr{aPromise}, capabilities = std::move(aCapabilities)](
++          const PWebAuthnTransactionChild::RequestIsUVPAAPromise::
++              ResolveOrRejectValue& aValue) mutable {
++        bool available = aValue.IsResolve() && aValue.ResolveValue();
++        for (auto& entry : capabilities.Entries()) {
++          if (entry.mKey.EqualsLiteral("passkeyPlatformAuthenticator") ||
++              entry.mKey.EqualsLiteral("userVerifyingPlatformAuthenticator")) {
++            entry.mValue = available;
++          }
++        }
++        promise->MaybeResolve(capabilities);
++      });
++}
++
+ void WebAuthnHandler::FinishMakeCredential(
+     const WebAuthnMakeCredentialResult& aResult) {
+   MOZ_ASSERT(NS_IsMainThread());
+diff --git a/dom/webauthn/WebAuthnHandler.h b/dom/webauthn/WebAuthnHandler.h
+index cda66f4bfc..ffc935b161 100644
+--- a/dom/webauthn/WebAuthnHandler.h
++++ b/dom/webauthn/WebAuthnHandler.h
+@@ -11,6 +11,7 @@
+ #include "mozilla/dom/PWebAuthnTransaction.h"
+ #include "mozilla/dom/PWebAuthnTransactionChild.h"
+ #include "mozilla/dom/Promise.h"
++#include "mozilla/dom/Record.h"
+ #include "mozilla/dom/WebAuthnTransactionChild.h"
+ 
+ /*
+@@ -96,6 +97,11 @@ class WebAuthnHandler final : public AbortFollower {
+ 
+   void IsUVPAA(const RefPtr<Promise>& aPromise);
+ 
++  // Resolves aPromise with aCapabilities, with the platform authenticator
++  // capabilities set to the parent's isUVPAA answer.
++  void ResolveClientCapabilities(const RefPtr<Promise>& aPromise,
++                                 Record<nsString, bool>&& aCapabilities);
++
+   void ActorDestroyed();
+ 
+   // AbortFollower
+diff --git a/dom/webauthn/WebAuthnService.cpp b/dom/webauthn/WebAuthnService.cpp
+index b4b6a39f9d..011b8ae455 100644
+--- a/dom/webauthn/WebAuthnService.cpp
++++ b/dom/webauthn/WebAuthnService.cpp
+@@ -6,14 +6,72 @@
+ 
+ #include "WebAuthnEnumStrings.h"
+ #include "WebAuthnTransportIdentifiers.h"
++#include "mozilla/Preferences.h"
+ #include "mozilla/Services.h"
+ #include "mozilla/StaticPrefs_security.h"
+ #include "nsIObserverService.h"
++#include "nsPrintfCString.h"
+ #include "nsTextFormatter.h"
+ #include "nsThreadUtils.h"
+ 
++#ifdef XP_LINUX
++#  include <dirent.h>
++#  include <stdio.h>
++#  include <stdlib.h>
++#endif
++
+ namespace mozilla::dom {
+ 
++#ifdef XP_LINUX
++// Whether a hidraw device whose HID_NAME is the
++// security.webauth.webauthn_usbtoken_platform.hid_name pref is present.
++static bool IsPlatformHIDAuthenticatorPresent() {
++  nsAutoCString name;
++  if (NS_FAILED(Preferences::GetCString(
++          "security.webauth.webauthn_usbtoken_platform.hid_name", name)) ||
++      name.IsEmpty()) {
++    return false;
++  }
++  nsAutoCString wanted("HID_NAME="_ns + name);
++
++  DIR* dir = opendir("/sys/class/hidraw");
++  if (!dir) {
++    return false;
++  }
++  bool found = false;
++  while (!found) {
++    struct dirent* entry = readdir(dir);
++    if (!entry) {
++      break;
++    }
++    if (entry->d_name[0] == '.') {
++      continue;
++    }
++    nsPrintfCString path("/sys/class/hidraw/%s/device/uevent", entry->d_name);
++    FILE* file = fopen(path.get(), "r");
++    if (!file) {
++      continue;
++    }
++    char* line = nullptr;
++    size_t capacity = 0;
++    ssize_t length;
++    while ((length = getline(&line, &capacity, file)) > 0) {
++      if (line[length - 1] == '\n') {
++        line[--length] = '\0';
++      }
++      if (wanted.Equals(line)) {
++        found = true;
++        break;
++      }
++    }
++    free(line);
++    fclose(file);
++  }
++  closedir(dir);
++  return found;
++}
++#endif
++
+ already_AddRefed<nsIWebAuthnService> NewWebAuthnService() {
+   nsCOMPtr<nsIWebAuthnService> webauthnService(new WebAuthnService());
+   return webauthnService.forget();
+@@ -247,6 +305,13 @@ WebAuthnService::GetAssertion(uint64_t aTransactionId,
+ 
+ NS_IMETHODIMP
+ WebAuthnService::GetIsUVPAA(bool* aAvailable) {
++#ifdef XP_LINUX
++  if (StaticPrefs::security_webauth_webauthn_enable_usbtoken() &&
++      StaticPrefs::security_webauth_webauthn_usbtoken_platform()) {
++    *aAvailable = IsPlatformHIDAuthenticatorPresent();
++    return NS_OK;
++  }
++#endif
+   return DefaultService()->GetIsUVPAA(aAvailable);
+ }
+ 
+diff --git a/dom/webauthn/authrs_bridge/src/lib.rs b/dom/webauthn/authrs_bridge/src/lib.rs
+index cce78f2666..c558343735 100644
+--- a/dom/webauthn/authrs_bridge/src/lib.rs
++++ b/dom/webauthn/authrs_bridge/src/lib.rs
+@@ -746,7 +746,7 @@ impl AuthrsService {
+     xpcom_method!(get_is_uvpaa => GetIsUVPAA() -> bool);
+     fn get_is_uvpaa(&self) -> Result<bool, nsresult> {
+         if static_prefs::pref!("security.webauth.webauthn_enable_usbtoken") {
+-            Ok(static_prefs::pref!("security.webauth.webauthn_usbtoken_platform"))
++            Ok(false)
+         } else if static_prefs::pref!("security.webauth.webauthn_enable_softtoken") {
+             Ok(self
+                 .test_token_manager
+diff --git a/modules/libpref/init/StaticPrefList.yaml b/modules/libpref/init/StaticPrefList.yaml
+index ac40b5e9d3..9dd1483515 100644
+--- a/modules/libpref/init/StaticPrefList.yaml
++++ b/modules/libpref/init/StaticPrefList.yaml
+@@ -18498,10 +18498,11 @@
+   mirror: always
+   rust: true
+ 
+-# Treat the authenticator-rs USB transport as a user-verifying platform
+-# authenticator: set where a built-in authenticator is attached as a HID
+-# device (Sailfish OS with linux-id). It is credited with platform
+-# attachment only when its authenticatorGetInfo sets the "plat" option.
++# Offer a built-in authenticator that is attached as a HID device (Sailfish
++# OS with linux-id) as a user-verifying platform authenticator. isUVPAA is
++# true while a hidraw device named by .hid_name is present, and only an
++# authenticator whose authenticatorGetInfo sets the "plat" option is
++# credited with platform attachment.
+ - name: security.webauth.webauthn_usbtoken_platform
+   type: RelaxedAtomicBool
+ #ifdef MOZ_EMBEDLITE
+@@ -18512,6 +18513,15 @@
+   mirror: always
+   rust: true
+ 
++- name: security.webauth.webauthn_usbtoken_platform.hid_name
++  type: String
++#ifdef MOZ_EMBEDLITE
++  value: "linux-id"
++#else
++  value: ""
++#endif
++  mirror: never
++
+ # Skip direct attestation consent prompts
+ - name: security.webauthn.always_allow_direct_attestation
+   type: RelaxedAtomicBool

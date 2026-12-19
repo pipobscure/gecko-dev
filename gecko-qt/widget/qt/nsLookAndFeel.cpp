@@ -108,7 +108,7 @@ bool nsLookAndFeel::Observer::GetDarkAmbience()
 void nsLookAndFeel::NativeInit() { }
 
 nsresult
-nsLookAndFeel::NativeGetColor(ColorID aID, ColorScheme, nscolor &aResult)
+nsLookAndFeel::NativeGetColor(ColorID aID, ColorScheme aColorScheme, nscolor &aResult)
 {
     nsresult rv = NS_OK;
 
@@ -309,6 +309,18 @@ nsLookAndFeel::NativeGetColor(ColorID aID, ColorScheme, nscolor &aResult)
         break;
     case ColorID::MozMenubarhovertext:
         aResult = QCOLOR_TO_NS_RGB(palette.color(QPalette::Normal, QPalette::Text));
+        break;
+    // The palette has nothing for these: use Gecko's colours, as the GTK and
+    // Android widgets do. Black would hide autofilled fields' text, among
+    // others.
+    case ColorID::Activetext:
+    case ColorID::Visitedtext:
+    case ColorID::Mark:
+    case ColorID::Marktext:
+    case ColorID::MozAutofillBackground:
+    case ColorID::TargetTextBackground:
+    case ColorID::TargetTextForeground:
+        aResult = GetStandinForNativeColor(aID, aColorScheme);
         break;
     default:
         /* default color is BLACK */
